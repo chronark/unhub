@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, type LinkProps } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/app/")({
   component: ConsoleHome,
@@ -18,6 +18,7 @@ function ConsoleHome() {
         <TopIdentities />
       </div>
       <Onboarding />
+      <FeatureDirectory />
     </>
   );
 }
@@ -295,5 +296,256 @@ function Onboarding() {
         ))}
       </div>
     </section>
+  );
+}
+
+type FeatureLink = { label: string; to: string; desc: string };
+type FeatureGroup = { id: string; label: string; tagline: string; links: FeatureLink[] };
+
+const FEATURE_GROUPS: FeatureGroup[] = [
+  {
+    id: "inbox",
+    label: "Inbox",
+    tagline: "What needs your attention",
+    links: [
+      { label: "Inbox", to: "/app/inbox", desc: "Unified workspace inbox" },
+    ],
+  },
+  {
+    id: "apis",
+    label: "APIs",
+    tagline: "Issue and verify keys",
+    links: [
+      { label: "APIs", to: "/app/api", desc: "Verifiable API namespaces" },
+      { label: "Keys", to: "/app/key", desc: "Issued keys with metadata" },
+      { label: "Identities", to: "/app/identity", desc: "Customers and machines" },
+      { label: "Endpoints", to: "/app/endpoint", desc: "Protected routes" },
+      { label: "Playground", to: "/app/playground", desc: "Try a verify call" },
+    ],
+  },
+  {
+    id: "gateway",
+    label: "Gateway",
+    tagline: "Edge routing and replay",
+    links: [
+      { label: "Gateways", to: "/app/gateway", desc: "Managed edge gateways" },
+      { label: "Replay", to: "/app/replay", desc: "Replay traffic to a revision" },
+    ],
+  },
+  {
+    id: "deploys",
+    label: "Deploys",
+    tagline: "Ship and run code",
+    links: [
+      { label: "Deploys", to: "/app/deploys", desc: "All deployments" },
+      { label: "Deploy detail", to: "/app/deploy", desc: "Single deployment" },
+      { label: "Builds", to: "/app/builds", desc: "Build runs" },
+      { label: "Build detail", to: "/app/build", desc: "Single build" },
+      { label: "Pipelines", to: "/app/pipelines", desc: "Promotion pipelines" },
+      { label: "Environments", to: "/app/environments", desc: "Prod, staging, preview" },
+      { label: "Previews", to: "/app/previews", desc: "PR previews" },
+      { label: "Rollouts", to: "/app/rollouts", desc: "Staged rollouts" },
+      { label: "Artifacts", to: "/app/artifacts", desc: "Build outputs" },
+      { label: "Registry", to: "/app/registry", desc: "Image registry" },
+      { label: "Functions", to: "/app/functions", desc: "Serverless functions" },
+      { label: "Workers", to: "/app/workers", desc: "Long-running workers" },
+      { label: "Cron", to: "/app/cron", desc: "Scheduled jobs" },
+      { label: "Queues", to: "/app/queues", desc: "Background queues" },
+      { label: "Workflows", to: "/app/workflows", desc: "Durable workflows" },
+    ],
+  },
+  {
+    id: "storage",
+    label: "Storage",
+    tagline: "Data at rest",
+    links: [
+      { label: "Databases", to: "/app/databases", desc: "Managed databases" },
+      { label: "Database detail", to: "/app/database", desc: "Single database" },
+      { label: "KV", to: "/app/kv", desc: "Key-value namespaces" },
+      { label: "Edge Config", to: "/app/edge-config", desc: "Read-optimized config" },
+      { label: "Vectors", to: "/app/vectors", desc: "Vector indexes" },
+      { label: "Datasets", to: "/app/datasets", desc: "Analytical datasets" },
+      { label: "SQL", to: "/app/sql", desc: "Run queries" },
+    ],
+  },
+  {
+    id: "observability",
+    label: "Observability",
+    tagline: "Logs, metrics, traces",
+    links: [
+      { label: "Logs", to: "/app/logs", desc: "Live log tail" },
+      { label: "Metrics", to: "/app/metrics", desc: "Time-series metrics" },
+      { label: "Dashboards", to: "/app/dashboards", desc: "Saved dashboards" },
+      { label: "Dashboard detail", to: "/app/dashboard", desc: "Single dashboard" },
+      { label: "Traces", to: "/app/traces", desc: "Distributed traces" },
+      { label: "Profiler", to: "/app/profiler", desc: "Continuous profiling" },
+      { label: "Errors", to: "/app/errors", desc: "Error groups" },
+      { label: "Drains", to: "/app/drains", desc: "Forward to S3, Datadog" },
+      { label: "SLOs", to: "/app/slos", desc: "Service-level objectives" },
+      { label: "Synthetics", to: "/app/synthetics", desc: "Synthetic checks" },
+      { label: "Topology", to: "/app/topology", desc: "Service graph" },
+      { label: "Timeline", to: "/app/timeline", desc: "Incident timeline" },
+    ],
+  },
+  {
+    id: "alerts",
+    label: "Alerts & incidents",
+    tagline: "Catch and respond",
+    links: [
+      { label: "Alerts", to: "/app/alerts", desc: "All alert state" },
+      { label: "Alert detail", to: "/app/alert", desc: "Single alert" },
+      { label: "Alert rules", to: "/app/alert-rules", desc: "Rule definitions" },
+      { label: "Incidents", to: "/app/incidents", desc: "Active and past" },
+      { label: "Incident detail", to: "/app/incident", desc: "Single incident" },
+      { label: "On-call", to: "/app/oncall", desc: "Schedules and escalation" },
+      { label: "Runbooks", to: "/app/runbooks", desc: "Response playbooks" },
+      { label: "Postmortems", to: "/app/postmortem", desc: "Postmortem write-ups" },
+      { label: "Status pages", to: "/app/statuspages", desc: "Status pages" },
+      { label: "Chaos", to: "/app/chaos", desc: "Failure injection" },
+    ],
+  },
+  {
+    id: "webhooks",
+    label: "Webhooks",
+    tagline: "Outbound events",
+    links: [
+      { label: "Webhooks", to: "/app/webhooks", desc: "Webhook endpoints" },
+      { label: "Webhook detail", to: "/app/webhook", desc: "Delivery health" },
+    ],
+  },
+  {
+    id: "ai",
+    label: "AI",
+    tagline: "Models and prompts",
+    links: [
+      { label: "AI", to: "/app/ai", desc: "AI gateway and routing" },
+      { label: "Prompts", to: "/app/prompts", desc: "Versioned prompt library" },
+      { label: "Assistant", to: "/app/assistant", desc: "Workspace assistant" },
+      { label: "Advisor", to: "/app/advisor", desc: "Cost and reliability advisor" },
+    ],
+  },
+  {
+    id: "network",
+    label: "Network & secrets",
+    tagline: "Edges and configuration",
+    links: [
+      { label: "Network", to: "/app/network", desc: "Private networks" },
+      { label: "DNS", to: "/app/dns", desc: "DNS records" },
+      { label: "CDN", to: "/app/cdn", desc: "CDN configuration" },
+      { label: "Secrets", to: "/app/secrets", desc: "Secret store" },
+      { label: "SSH", to: "/app/ssh", desc: "SSH keys and bastion" },
+      { label: "Flags", to: "/app/flags", desc: "Feature flags" },
+      { label: "Experiments", to: "/app/experiments", desc: "A/B tests" },
+    ],
+  },
+  {
+    id: "audit",
+    label: "Audit & compliance",
+    tagline: "What happened, when",
+    links: [
+      { label: "Audit log", to: "/app/audit", desc: "Every action recorded" },
+      { label: "Compliance", to: "/app/compliance", desc: "SOC 2, HIPAA, ISO" },
+      { label: "Sessions", to: "/app/sessions", desc: "Active member sessions" },
+    ],
+  },
+  {
+    id: "customers",
+    label: "Customers",
+    tagline: "Who uses you",
+    links: [
+      { label: "Customers", to: "/app/customer", desc: "Accounts and contacts" },
+      { label: "Tickets", to: "/app/tickets", desc: "Support tickets" },
+      { label: "Cost", to: "/app/cost", desc: "Per-customer cost" },
+      { label: "Capacity", to: "/app/capacity", desc: "Capacity and forecast" },
+    ],
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    tagline: "Workspace configuration",
+    links: [
+      { label: "General", to: "/app/settings", desc: "Workspace identity" },
+      { label: "Members", to: "/app/settings/members", desc: "Invite teammates" },
+      { label: "Roles", to: "/app/settings/roles", desc: "Custom roles" },
+      { label: "SSO & SAML", to: "/app/settings/sso", desc: "Single sign-on" },
+      { label: "Security", to: "/app/settings/security", desc: "IP allowlists, 2FA" },
+      { label: "API tokens", to: "/app/settings/tokens", desc: "Personal and machine tokens" },
+      { label: "Env vars", to: "/app/settings/env-vars", desc: "Workspace variables" },
+      { label: "Domains", to: "/app/settings/domains", desc: "Custom domains" },
+      { label: "Notifications", to: "/app/settings/notifications", desc: "Email and Slack" },
+      { label: "Integrations", to: "/app/settings/integrations", desc: "Third-party tools" },
+      { label: "Billing", to: "/app/settings/billing", desc: "Plan and usage" },
+      { label: "Invoices", to: "/app/settings/invoices", desc: "Past invoices" },
+      { label: "Usage", to: "/app/settings/usage", desc: "Current period" },
+      { label: "Budgets", to: "/app/settings/budgets", desc: "Spend caps" },
+      { label: "Quotas", to: "/app/settings/quotas", desc: "Per-resource quotas" },
+      { label: "Danger zone", to: "/app/settings/danger", desc: "Destructive actions" },
+    ],
+  },
+  {
+    id: "more",
+    label: "More",
+    tagline: "Utilities and explorations",
+    links: [
+      { label: "Timewarp", to: "/app/timewarp", desc: "Scrub through time" },
+      { label: "Globe", to: "/app/globe", desc: "Live request globe" },
+      { label: "Command", to: "/app/command", desc: "Workspace command surface" },
+      { label: "Search", to: "/app/search", desc: "Search every resource" },
+      { label: "Changelog", to: "/app/changelog", desc: "What shipped" },
+      { label: "Onboarding", to: "/app/onboarding", desc: "Re-run setup" },
+      { label: "Member", to: "/app/member", desc: "Personal profile" },
+      { label: "Status", to: "/app/status", desc: "Platform status" },
+    ],
+  },
+];
+
+function FeatureDirectory() {
+  return (
+    <section className="mt-8">
+      <div className="mb-4 flex items-end justify-between border-b border-line pb-3">
+        <div>
+          <h2 className="text-lg font-semibold tracking-tighter">Browse all features</h2>
+          <p className="mt-1 text-xs text-fg-muted">
+            Every surface in this workspace, grouped. {FEATURE_GROUPS.reduce((n, g) => n + g.links.length, 0)} pages.
+          </p>
+        </div>
+        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-fg-dim">
+          {FEATURE_GROUPS.length} groups
+        </span>
+      </div>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        {FEATURE_GROUPS.map((group) => (
+          <FeatureCard key={group.id} group={group} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function FeatureCard({ group }: { group: FeatureGroup }) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-line bg-surface">
+      <div className="flex items-baseline justify-between border-b border-line px-4 py-3">
+        <div>
+          <h3 className="text-[13px] font-medium text-fg">{group.label}</h3>
+          <div className="mt-0.5 text-[11px] text-fg-muted">{group.tagline}</div>
+        </div>
+        <span className="font-mono text-[10px] uppercase tracking-wider text-fg-dim">
+          {group.links.length}
+        </span>
+      </div>
+      <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
+        {group.links.map((link) => (
+          <Link
+            key={link.to}
+            to={link.to as LinkProps["to"]}
+            className="flex flex-col gap-0.5 bg-surface px-3.5 py-2.5 hover:bg-surface-2"
+          >
+            <span className="text-[12.5px] font-medium text-fg">{link.label}</span>
+            <span className="text-[11px] leading-snug text-fg-muted">{link.desc}</span>
+          </Link>
+        ))}
+      </div>
+    </div>
   );
 }
