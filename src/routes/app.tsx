@@ -12,7 +12,15 @@ function AppLayout() {
     path.startsWith("/app/api") ? "apis" :
     path.startsWith("/app/key") ? "apis" :
     path.startsWith("/app/identity") ? "identities" :
+    path.startsWith("/app/gateway") ? "gateway" :
+    path.startsWith("/app/deploy") ? "deploys" :
+    path.startsWith("/app/database") ? "databases" :
+    path.startsWith("/app/kv") ? "kv" :
+    path.startsWith("/app/webhook") ? "webhooks" :
     path.startsWith("/app/logs") ? "logs" :
+    path.startsWith("/app/drains") ? "drains" :
+    path.startsWith("/app/audit") ? "audit" :
+    path.startsWith("/app/settings") ? "settings" :
     "overview";
   return (
     <>

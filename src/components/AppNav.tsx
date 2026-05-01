@@ -2,16 +2,23 @@ import { Link, type LinkProps } from "@tanstack/react-router";
 import { UnkeyLogo } from "./UnkeyLogo";
 import { ThemeToggle } from "./ThemeToggle";
 
-type NavId = "overview" | "apis" | "identities" | "ratelimits" | "logs" | "audit" | "settings";
+type NavId =
+  | "overview" | "apis" | "identities" | "gateway" | "deploys"
+  | "databases" | "kv" | "webhooks" | "logs" | "drains" | "audit" | "settings";
 
 const NAV: ReadonlyArray<{ id: NavId; label: string; to: LinkProps["to"]; count?: string; live?: boolean }> = [
   { id: "overview", label: "Overview", to: "/app" },
   { id: "apis", label: "APIs", to: "/app/api", count: "4" },
   { id: "identities", label: "Identities", to: "/app/identity", count: "8.2k" },
-  { id: "ratelimits", label: "Ratelimits", to: "/app" },
+  { id: "gateway", label: "Gateway", to: "/app/gateway", live: true },
+  { id: "deploys", label: "Deploys", to: "/app/deploys" },
+  { id: "databases", label: "Databases", to: "/app/databases", count: "3" },
+  { id: "kv", label: "KV", to: "/app/kv", count: "4" },
+  { id: "webhooks", label: "Webhooks", to: "/app/webhooks", count: "7" },
   { id: "logs", label: "Logs", to: "/app/logs", live: true },
-  { id: "audit", label: "Audit", to: "/app" },
-  { id: "settings", label: "Settings", to: "/app" },
+  { id: "drains", label: "Drains", to: "/app/drains" },
+  { id: "audit", label: "Audit", to: "/app/audit" },
+  { id: "settings", label: "Settings", to: "/app/settings" },
 ];
 
 export function AppNav({ active }: { active: NavId }) {
