@@ -7,9 +7,11 @@ export const Route = createRootRoute({ component: RootComp });
 function RootComp() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const isApp = path.startsWith("/app");
+  const isStatus = path === "/status" || path.startsWith("/status/");
 
-  if (isApp) {
-    // /app/* routes own their entire shell (AppNav from app.tsx layout)
+  if (isApp || isStatus) {
+    // /app/* routes own their shell via the app.tsx layout (AppNav).
+    // /status owns its shell via a custom minimal public header in the route.
     return <Outlet />;
   }
 
