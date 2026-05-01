@@ -7,7 +7,7 @@ const TABS: ReadonlyArray<{ id: TabId; label: string; to: LinkProps["to"]; count
   { id: "issues", label: "Issues", to: "/issues", count: "192" },
   { id: "prs", label: "Pull requests", to: "/prs", count: "51" },
   { id: "deployments", label: "Deployments", to: "/deployments", live: true },
-  { id: "security", label: "Security", to: "/repo" },
+  { id: "security", label: "Security", to: "/security" },
   { id: "insights", label: "Insights", to: "/insights" },
 ];
 
