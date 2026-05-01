@@ -1,28 +1,31 @@
 import { defineConfig } from "vite";
-import { resolve } from "path";
+import react from "@vitejs/plugin-react";
+import { TanStackRouterVite } from "@tanstack/router-plugin/vite";
+import tailwindcss from "@tailwindcss/vite";
+import { fileURLToPath } from "node:url";
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      "~": fileURLToPath(new URL("./src", import.meta.url)),
+    },
+  },
+  plugins: [
+    TanStackRouterVite({
+      target: "react",
+      autoCodeSplitting: true,
+      routesDirectory: "./src/routes",
+      generatedRouteTree: "./src/routeTree.gen.ts",
+    }),
+    react(),
+    tailwindcss(),
+  ],
   server: {
-    open: "/dashboard.html",
-    allowedHosts: true,
+    open: "/dashboard",
+    allowedHosts: [".unkey.app"],
   },
   preview: {
-    open: "/dashboard.html",
-    allowedHosts: true,
-  },
-  build: {
-    rollupOptions: {
-      input: {
-        dashboard:   resolve(__dirname, "dashboard.html"),
-        repo:        resolve(__dirname, "repo.html"),
-        pr:          resolve(__dirname, "pr.html"),
-        issue:       resolve(__dirname, "issue.html"),
-        prs:         resolve(__dirname, "prs.html"),
-        issues:      resolve(__dirname, "issues.html"),
-        deployment:  resolve(__dirname, "deployment.html"),
-        deployments: resolve(__dirname, "deployments.html"),
-        insights:    resolve(__dirname, "insights.html"),
-      },
-    },
+    open: "/dashboard",
+    allowedHosts: [".unkey.app"],
   },
 });

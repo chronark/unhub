@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+@theme {
+  /* dark (default) */
+  --color-canvas: #040406;
+  --color-surface: #09090b;
+  --color-surface-2: #0d0d10;
+  --color-line: #18181b;
+  --color-line-strong: #27272a;
+  --color-fg: #fafafa;
+  --color-fg-muted: #a1a1aa;
+  --color-fg-dim: #52525b;
+  --color-cyan: #22d3ee;
+  --color-green: #34d399;
+  --color-red: #f87171;
+  --color-amber: #fbbf24;
+  --color-purple: #c084fc;
+  --color-blue: #60a5fa;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --tracking-tightest: -0.05em;
+  --tracking-tighter: -0.045em;
+  --tracking-tight: -0.025em;
+}
+
+[data-theme="light"] {
+  --color-canvas: #fafafa;
+  --color-surface: #ffffff;
+  --color-surface-2: #f4f4f5;
+  --color-line: #e4e4e7;
+  --color-line-strong: #d4d4d8;
+  --color-fg: #18181b;
+  --color-fg-muted: #52525b;
+  --color-fg-dim: #a1a1aa;
+  --color-cyan: #06b6d4;
+  --color-green: #10b981;
+  --color-red: #dc2626;
+  --color-amber: #d97706;
+  --color-purple: #7c3aed;
+  --color-blue: #2563eb;
+  color-scheme: light;
+}
+
+:root { color-scheme: dark; }
+
+@layer base {
+  html, body {
+    background: var(--color-canvas);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.011em;
+  }
+
+  body { min-height: 100vh; position: relative; }
+
+  body::before {
+    content: "";
+    position: fixed;
+    top: -350px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1100px;
+    height: 600px;
+    background: radial-gradient(ellipse at center, rgba(34, 211, 238, 0.05), transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  [data-theme="light"] body::before {
+    background: radial-gradient(ellipse at center, rgba(6, 182, 212, 0.07), transparent 60%);
+  }
+
+  a { color: inherit; text-decoration: none; }
+  code, .mono { font-family: var(--font-mono); }
+
+  /* avatar default size for naked GH avatar imgs (zero-specificity) */
+  :where(img[src*="avatars.githubusercontent.com"]) {
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    object-fit: cover;
+    flex-shrink: 0;
+    vertical-align: -3px;
+  }
+}
+
+@layer components {
+  /* utility components reused across pages */
+  .pill {
+    @apply inline-flex items-center gap-1 rounded-full border border-line-strong px-2 py-px
+           text-[10px] font-medium leading-tight text-fg-muted lowercase tracking-wider;
+  }
+  .mono-num {
+    font-family: var(--font-mono);
+    font-feature-settings: "tnum";
+  }
+  .card {
+    @apply rounded-xl border border-line bg-surface overflow-hidden;
+  }
+  .section-eyebrow {
+    @apply mb-3 flex items-center gap-2.5 font-mono text-[10px] font-medium uppercase
+           tracking-[0.16em] text-fg-muted;
+  }
+  .section-eyebrow .num { @apply text-fg-dim; }
+  .section-eyebrow .rule { @apply h-px flex-1 bg-line; }
+}
