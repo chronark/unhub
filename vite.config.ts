@@ -22,10 +22,10 @@ export default defineConfig({
   ],
   server: {
     open: "/dashboard",
-    allowedHosts: [".unkey.app"],
+    allowedHosts: true,
   },
   preview: {
     open: "/dashboard",
-    allowedHosts: [".unkey.app"],
+    allowedHosts: true,
   },
 });
