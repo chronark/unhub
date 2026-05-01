@@ -4,5 +4,6 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+RUN npm run build
 
-CMD ["sh", "-c", "npm run dev -- --host 0.0.0.0 --port ${PORT}"]
+CMD ["sh", "-c", "npm run preview -- --host 0.0.0.0 --port ${PORT}"]
