@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Insights · unkeyed/unkey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* insights page */
+  .ins-subtabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 18px;
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 3px;
+    width: max-content;
+    overflow-x: auto;
+  }
+  .ins-subtabs a {
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 5px;
+    color: var(--text-muted);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .ins-subtabs a:hover { color: var(--text); }
+  .ins-subtabs a.active { background: var(--panel-2); color: var(--text); }
+
+  .ins-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .period-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .period-select svg { color: var(--text-dim); }
+  .ins-toolbar .range {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-feature-settings: 'tnum';
+  }
+  .ins-toolbar .range strong { color: var(--text); font-weight: 500; }
+  .ins-toolbar .actions { display: flex; gap: 6px; }
+  .ins-toolbar .actions a {
+    padding: 5px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--panel);
+  }
+  .ins-toolbar .actions a:hover { color: var(--text); }
+
+  /* KPI strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .kpi-tile {
+    background: var(--panel);
+    padding: 16px 18px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    min-height: 116px;
+  }
+  .kpi-tile:hover { background: var(--panel-2); }
+  .kpi-tile .lbl {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+  }
+  .kpi-tile .v {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-feature-settings: 'tnum';
+  }
+  .kpi-tile .delta {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-feature-settings: 'tnum';
+  }
+  .kpi-tile .delta.up { color: var(--green); }
+  .kpi-tile .delta.down { color: var(--red); }
+  .kpi-tile .spark {
+    position: absolute;
+    bottom: 10px;
+    right: 14px;
+    width: 80px;
+    height: 28px;
+    pointer-events: none;
+  }
+  .kpi-tile .spark path { fill: none; stroke: var(--text-dim); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+
+  /* section card */
+  .ins-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+  }
+  .ins-card .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .ins-card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: var(--text);
+  }
+  .ins-card .sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+    line-height: 1.5;
+  }
+  .ins-card .legend {
+    display: flex;
+    gap: 14px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    align-items: center;
+  }
+  .ins-card .legend .l { display: inline-flex; align-items: center; gap: 5px; }
+  .ins-card .legend .swatch {
+    width: 8px; height: 8px;
+    display: inline-block;
+    border-radius: 2px;
+  }
+
+  /* Activity chart (big stacked bars) */
+  .activity-chart {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    grid-template-rows: 1fr 24px;
+    gap: 6px 8px;
+    height: 240px;
+  }
+  .activity-chart .y-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    padding-right: 4px;
+    letter-spacing: 0.04em;
+  }
+  .activity-chart .grid {
+    position: relative;
+    border-left: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    padding: 0 4px;
+  }
+  .activity-chart .grid::before, .activity-chart .grid::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    height: 1px;
+    background: var(--border);
+  }
+  .activity-chart .grid::before { top: 33%; }
+  .activity-chart .grid::after { top: 66%; }
+  .activity-chart .grid .day {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 1px;
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+  .activity-chart .grid .day:hover { opacity: 0.7; }
+  .activity-chart .grid .day .seg { background: var(--text-muted); border-radius: 1px; min-height: 1px; }
+  .activity-chart .grid .day .seg.commits { background: var(--text); }
+  .activity-chart .grid .day .seg.prs { background: var(--text-muted); }
+  .activity-chart .grid .day .seg.deploys { background: var(--text-dim); }
+  .activity-chart .x-axis-spacer {}
+  .activity-chart .x-axis {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+
+  /* two-column row */
+  .two-up {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .three-up {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 1100px) {
+    .three-up, .two-up { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 700px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* contributors leaderboard */
+  .contrib-row {
+    display: grid;
+    grid-template-columns: 24px 1fr 80px 60px 70px 80px;
+    gap: 12px;
+    padding: 9px 0;
+    border-top: 1px solid var(--border);
+    align-items: center;
+    font-size: 12px;
+  }
+  .contrib-row:first-child { border-top: none; }
+  .contrib-row .rank {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    text-align: right;
+  }
+  .contrib-row .who { display: flex; align-items: center; gap: 8px; }
+  .contrib-row .who img {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.08);
+    object-fit: cover;
+  }
+  .contrib-row .who .name { color: var(--text); font-weight: 500; }
+  .contrib-row .who .role { font-size: 10px; color: var(--text-dim); }
+  .contrib-row .spark { width: 80px; height: 22px; }
+  .contrib-row .spark path { fill: none; stroke: var(--text-muted); stroke-width: 1.2; }
+  .contrib-row .commits {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text);
+    font-feature-settings: 'tnum';
+    text-align: right;
+  }
+  .contrib-row .prs {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-muted);
+    font-feature-settings: 'tnum';
+    text-align: right;
+  }
+  .contrib-row .lines {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-align: right;
+    font-feature-settings: 'tnum';
+  }
+  .contrib-row .lines .add { color: var(--green); }
+  .contrib-row .lines .rm { color: var(--red); }
+  .col-head {
+    display: grid;
+    grid-template-columns: 24px 1fr 80px 60px 70px 80px;
+    gap: 12px;
+    padding: 6px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+  }
+  .col-head span:nth-child(1),
+  .col-head span:nth-child(3),
+  .col-head span:nth-child(4),
+  .col-head span:nth-child(5),
+  .col-head span:nth-child(6) { text-align: right; }
+
+  /* Histogram (TTM distribution) */
+  .hist {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 130px;
+    padding: 0 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .hist .bar {
+    flex: 1;
+    background: var(--text-muted);
+    border-radius: 2px 2px 0 0;
+    position: relative;
+    min-height: 2px;
+  }
+  .hist .bar.median { background: var(--text); }
+  .hist .bar:hover { background: var(--text); }
+  .hist-x {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    padding: 0 6px;
+    margin-top: 2px;
+  }
+  .hist-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .hist-stats .s { display: flex; flex-direction: column; gap: 2px; }
+  .hist-stats .s .lbl { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-family: 'JetBrains Mono', monospace; }
+  .hist-stats .s .v {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    font-feature-settings: 'tnum';
+  }
+
+  /* Line chart */
+  .lc { width: 100%; height: 180px; }
+  .lc .grid-line { stroke: var(--border); stroke-width: 1; }
+  .lc .x-tick, .lc .y-tick {
+    fill: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+  }
+  .lc .y-tick { text-anchor: end; }
+  .lc .x-tick { text-anchor: middle; }
+  .lc .line { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+  .lc .area { stroke: none; }
+  .lc .dot { fill: currentColor; }
+
+  /* code frequency stacked area */
+  .cf-card { padding: 18px 22px 24px; }
+  .cf-chart { width: 100%; height: 180px; }
+
+  /* deploy health */
+  .dh-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .dh-pane { background: var(--panel); padding: 18px 22px; }
+
+  /* lang split bar (within code frequency) */
+  .lang-split {
+    display: grid;
+    grid-template-columns: 100px 1fr 50px;
+    gap: 12px;
+    align-items: center;
+    padding: 5px 0;
+    font-size: 11px;
+  }
+  .lang-split .name { font-family: 'JetBrains Mono', monospace; color: var(--text); }
+  .lang-split .bar {
+    height: 6px;
+    background: var(--panel-2);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .lang-split .bar > div { height: 100%; background: var(--text-muted); border-radius: 3px; }
+  .lang-split .pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-feature-settings: 'tnum';
+    text-align: right;
+  }
+
+  /* community pulse */
+  .pulse-list {
+    display: grid;
+    grid-template-columns: 1fr 60px 60px;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 0;
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .pulse-list:first-of-type { border-top: none; }
+  .pulse-list .name { color: var(--text); }
+  .pulse-list .sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+  .pulse-list .v {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text);
+    font-weight: 500;
+    text-align: right;
+    font-feature-settings: 'tnum';
+  }
+  .pulse-list .d {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-align: right;
+    font-feature-settings: 'tnum';
+  }
+  .pulse-list .d.up { color: var(--green); }
+  .pulse-list .d.down { color: var(--red); }
+
+  /* region traffic table */
+  .tr-row {
+    display: grid;
+    grid-template-columns: 100px 1fr 70px 60px 70px;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 0;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+  }
+  .tr-row:first-of-type { border-top: none; }
+  .tr-row .reg-name {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text);
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+  }
+  .tr-row .reg-name .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text-muted); }
+  .tr-row .reg-name .dot.amber { background: var(--amber); }
+  .tr-row .bar { height: 6px; background: var(--panel-2); border-radius: 3px; overflow: hidden; }
+  .tr-row .bar > div { height: 100%; background: var(--text-muted); }
+  .tr-row .num {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text);
+    text-align: right;
+    font-feature-settings: 'tnum';
+  }
+  .tr-row .num.muted { color: var(--text-muted); }
+  .tr-row .num.amber { color: var(--amber); }
+
+  /* heatmap (calendar view) */
+  .cal-heat {
+    display: grid;
+    grid-template-columns: repeat(30, 1fr);
+    gap: 2px;
+    margin-top: 4px;
+  }
+  .cal-heat .cell {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: var(--panel-2);
+    border: 1px solid rgba(255,255,255,0.02);
+  }
+  .cal-heat .cell.l1 { background: #1f1f23; }
+  .cal-heat .cell.l2 { background: #2f2f33; }
+  .cal-heat .cell.l3 { background: #4a4a52; }
+  .cal-heat .cell.l4 { background: var(--text-muted); }
+  .cal-heat .cell.fail { background: rgba(248,113,113,0.6); border-color: var(--red); }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="brand">
+    <a href="dashboard.html" class="wordmark"><svg viewBox="0 0 83 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M76.1881 28H66.859V24.8889H79.2979L76.1881 28Z" fill="currentColor"/><path d="M82.4076 21.7778L79.2979 24.8889V6.22222H82.4076V21.7778Z" fill="currentColor"/><path d="M3.10972 6.22222V18.6667H12.4389L9.32916 21.7778H3.10972C1.3916 21.7778 0 20.3856 0 18.6667V6.22222H3.10972Z" fill="currentColor"/><path d="M20.2132 9.33333V21.7778H17.1035V12.4444L20.2132 9.33333Z" fill="currentColor"/><path d="M29.5423 6.22222C31.2605 6.22222 32.6521 7.61444 32.6521 9.33333V21.7778H29.5423V9.33333H20.2132L23.3229 6.22222H29.5423Z" fill="currentColor"/><path d="M37.3166 14.2645L45.3553 6.22222H49.754L41.9797 14L49.7555 21.7778H45.3568L39.781 16.1995L37.3166 18.6636V21.7778H34.2069V3.11111L37.3166 0V14.2645Z" fill="currentColor"/><path d="M62.1944 6.22222C63.911 6.22222 65.3041 7.61444 65.3041 9.33333V12.4444C65.3041 14.1633 63.911 15.5556 62.1944 15.5556H52.8652V18.6667H65.3041V21.7778H52.8652C52.007 21.7778 51.2296 21.4293 50.6667 20.8662C50.1039 20.3031 49.7555 19.5253 49.7555 18.6667V12.4444L52.8652 9.33333V12.4444H62.1944V9.33333H52.8652L55.975 6.22222H62.1944Z" fill="currentColor"/><path d="M69.9687 6.22222V18.6667H79.2979L76.1881 21.7778H69.9687C68.2506 21.7778 66.859 20.3856 66.859 18.6667V6.22222H69.9687Z" fill="currentColor"/><path d="M15.5486 15.5556L12.4389 18.6667V6.22222H15.5486V15.5556Z" fill="currentColor"/></svg></a>
+    <span class="crumb-sep">›</span>
+    <a href="#" class="crumb-org">unkeyed</a>
+    <span class="crumb-sep">›</span>
+    <a href="repo.html" class="crumb-proj">unkey<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M4.427 7.427l3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z"/></svg></a>
+    <a href="deployment.html" class="prod-chip"><span class="ldot"></span>production <span class="v">v2.0.132</span></a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search<kbd>⌘K</kbd></div>
+    <a href="#" class="icon-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot"></span></a>
+    <img class="avatar" src="https://avatars.githubusercontent.com/u/18246773?v=4" alt="chronark"/>
+  </div>
+</nav>
+
+<main>
+  <section class="repo-header">
+    <div class="repo-id-block">
+      <h1 class="repo-title">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" style="color: var(--text-muted);"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1H4.5a1 1 0 0 0-1 1v7.55a2.5 2.5 0 0 1 1-.2h7.5Z"/></svg>
+        <span class="ns">unkeyed</span><span class="slash">/</span><a href="repo.html">unkey</a>
+        <span class="vis">public</span>
+      </h1>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <a href="repo.html" class="tab">Code</a>
+    <a href="issues.html" class="tab">Issues <span class="tcount">192</span></a>
+    <a href="prs.html" class="tab">Pull requests <span class="tcount">51</span></a>
+    <a href="deployments.html" class="tab">Deployments <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-left:2px;box-shadow:0 0 0 3px rgba(52,211,153,0.12);"></span></a>
+    <a href="#" class="tab">Security</a>
+    <a href="insights.html" class="tab active">Insights</a>
+  </nav>
+
+  <!-- subtab nav -->
+  <nav class="ins-subtabs">
+    <a href="#" class="active">Pulse</a>
+    <a href="#">Contributors</a>
+    <a href="#">Community</a>
+    <a href="#">Code frequency</a>
+    <a href="#">Commit activity</a>
+    <a href="#">Deploys</a>
+    <a href="#">Traffic</a>
+    <a href="#">Forks</a>
+    <a href="#">Network</a>
+    <a href="#">Dependency graph</a>
+  </nav>
+
+  <!-- toolbar with date range -->
+  <div class="ins-toolbar">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <div class="period-select">
+        Last 30 days
+        <svg width="9" height="9" viewBox="0 0 16 16" fill="currentColor"><path d="M4.427 7.427l3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z"/></svg>
+      </div>
+      <span class="range"><strong>Apr 1, 2026</strong> — <strong>May 1, 2026</strong></span>
+    </div>
+    <div class="actions">
+      <a href="#">Compare</a>
+      <a href="#">Export CSV</a>
+      <a href="#">Permalink</a>
+    </div>
+  </div>
+
+  <!-- KPI strip -->
+  <section class="kpi-grid">
+    <div class="kpi-tile">
+      <span class="lbl">Commits</span>
+      <span class="v">1,247</span>
+      <span class="delta up">↑ 12.4% vs prev 30d</span>
+      <svg class="spark" viewBox="0 0 80 28"><path d="M0,22 L8,20 L16,18 L24,21 L32,16 L40,18 L48,14 L56,12 L64,10 L72,8 L80,6"/></svg>
+    </div>
+    <div class="kpi-tile">
+      <span class="lbl">PRs merged</span>
+      <span class="v">84</span>
+      <span class="delta up">↑ 8.2%</span>
+      <svg class="spark" viewBox="0 0 80 28"><path d="M0,18 L10,16 L20,17 L30,14 L40,15 L50,12 L60,13 L70,10 L80,9"/></svg>
+    </div>
+    <div class="kpi-tile">
+      <span class="lbl">Issues closed</span>
+      <span class="v">132</span>
+      <span class="delta up">↑ 18.4%</span>
+      <svg class="spark" viewBox="0 0 80 28"><path d="M0,20 L10,18 L20,19 L30,15 L40,16 L50,13 L60,11 L70,8 L80,6"/></svg>
+    </div>
+    <div class="kpi-tile">
+      <span class="lbl">Deploys</span>
+      <span class="v">342</span>
+      <span class="delta up">↑ 24.1%</span>
+      <svg class="spark" viewBox="0 0 80 28"><path d="M0,22 L10,20 L20,18 L30,16 L40,14 L50,11 L60,8 L70,6 L80,4"/></svg>
+    </div>
+    <div class="kpi-tile">
+      <span class="lbl">Contributors</span>
+      <span class="v">18</span>
+      <span class="delta">+2 new</span>
+      <svg class="spark" viewBox="0 0 80 28"><path d="M0,18 L20,17 L40,17 L60,15 L80,14"/></svg>
+    </div>
+    <div class="kpi-tile">
+      <span class="lbl">Lines changed</span>
+      <span class="v">38.4<span style="font-size:14px;color:var(--text-muted);font-weight:400;letter-spacing:-0.02em;"> k</span></span>
+      <span class="delta">+5.1% net add</span>
+      <svg class="spark" viewBox="0 0 80 28"><path d="M0,16 L10,18 L20,14 L30,15 L40,11 L50,13 L60,9 L70,11 L80,7"/></svg>
+    </div>
+  </section>
+
+  <!-- Activity over time -->
+  <section class="ins-card">
+    <div class="head">
+      <div>
+        <h3>Activity</h3>
+        <div class="sub">Commits, merged PRs and deploys per day</div>
+      </div>
+      <div class="legend">
+        <span class="l"><span class="swatch" style="background: var(--text);"></span>commits</span>
+        <span class="l"><span class="swatch" style="background: var(--text-muted);"></span>PRs merged</span>
+        <span class="l"><span class="swatch" style="background: var(--text-dim);"></span>deploys</span>
+      </div>
+    </div>
+    <div class="activity-chart">
+      <div class="y-axis">
+        <span>60</span>
+        <span>40</span>
+        <span>20</span>
+        <span>0</span>
+      </div>
+      <div class="grid" id="activity-grid"></div>
+      <div class="x-axis-spacer"></div>
+      <div class="x-axis" id="activity-x"></div>
+    </div>
+  </section>
+
+  <!-- Three-up: contributors / TTM / community pulse -->
+  <section class="three-up">
+
+    <!-- Contributors leaderboard -->
+    <div class="ins-card">
+      <div class="head">
+        <div>
+          <h3>Top contributors</h3>
+          <div class="sub">By commit count over the last 30 days</div>
+        </div>
+        <a href="#" class="card-link" style="font-size: 11px;">All →</a>
+      </div>
+      <div class="col-head">
+        <span>#</span>
+        <span style="text-align: left;">contributor</span>
+        <span>activity</span>
+        <span>commits</span>
+        <span>prs</span>
+        <span>diff</span>
+      </div>
+
+      <div class="contrib-row">
+        <span class="rank">1</span>
+        <span class="who">
+          <img src="https://avatars.githubusercontent.com/u/18246773?v=4" alt=""/>
+          <span><span class="name">chronark</span> <span class="role">· cto</span></span>
+        </span>
+        <svg class="spark" viewBox="0 0 80 22"><path d="M0,18 L8,16 L16,12 L24,18 L32,8 L40,14 L48,10 L56,12 L64,6 L72,8 L80,4"/></svg>
+        <span class="commits">412</span>
+        <span class="prs">28</span>
+        <span class="lines"><span class="add">+12.4k</span> <span class="rm">−3.2k</span></span>
+      </div>
+
+      <div class="contrib-row">
+        <span class="rank">2</span>
+        <span class="who">
+          <img src="https://avatars.githubusercontent.com/u/45409975?v=4" alt=""/>
+          <span><span class="name">perkinsjr</span> <span class="role">· ceo</span></span>
+        </span>
+        <svg class="spark" viewBox="0 0 80 22"><path d="M0,16 L10,14 L20,17 L30,13 L40,11 L50,15 L60,12 L70,10 L80,9"/></svg>
+        <span class="commits">142</span>
+        <span class="prs">18</span>
+        <span class="lines"><span class="add">+5.8k</span> <span class="rm">−1.4k</span></span>
+      </div>
+
+      <div class="contrib-row">
+        <span class="rank">3</span>
+        <span class="who">
+          <img src="https://avatars.githubusercontent.com/u/21091016?v=4" alt=""/>
+          <span><span class="name">ogzhanolguncu</span></span>
+        </span>
+        <svg class="spark" viewBox="0 0 80 22"><path d="M0,18 L10,17 L20,15 L30,16 L40,12 L50,14 L60,11 L70,13 L80,8"/></svg>
+        <span class="commits">98</span>
+        <span class="prs">14</span>
+        <span class="lines"><span class="add">+4.2k</span> <span class="rm">−890</span></span>
+      </div>
+
+      <div class="contrib-row">
+        <span class="rank">4</span>
+        <span class="who">
+          <img src="https://avatars.githubusercontent.com/u/53355483?v=4" alt=""/>
+          <span><span class="name">Flo4604</span></span>
+        </span>
+        <svg class="spark" viewBox="0 0 80 22"><path d="M0,17 L10,18 L20,14 L30,16 L40,13 L50,11 L60,14 L70,10 L80,12"/></svg>
+        <span class="commits">87</span>
+        <span class="prs">11</span>
+        <span class="lines"><span class="add">+3.1k</span> <span class="rm">−612</span></span>
+      </div>
+
+      <div class="contrib-row">
+        <span class="rank">5</span>
+        <span class="who">
+          <img src="https://avatars.githubusercontent.com/u/148160799?v=4" alt=""/>
+          <span><span class="name">MichaelUnkey</span></span>
+        </span>
+        <svg class="spark" viewBox="0 0 80 22"><path d="M0,18 L20,17 L40,15 L60,14 L80,13"/></svg>
+        <span class="commits">62</span>
+        <span class="prs">7</span>
+        <span class="lines"><span class="add">+2.4k</span> <span class="rm">−421</span></span>
+      </div>
+
+      <div class="contrib-row">
+        <span class="rank">6</span>
+        <span class="who">
+          <img src="https://avatars.githubusercontent.com/in/29110?v=4" alt=""/>
+          <span><span class="name">dependabot</span> <span class="role">· bot</span></span>
+        </span>
+        <svg class="spark" viewBox="0 0 80 22"><path d="M0,16 L10,18 L20,15 L30,17 L40,14 L50,16 L60,13 L70,15 L80,12"/></svg>
+        <span class="commits">48</span>
+        <span class="prs">6</span>
+        <span class="lines"><span class="add">+184</span> <span class="rm">−184</span></span>
+      </div>
+
+      <div class="contrib-row">
+        <span class="rank">7</span>
+        <span class="who">
+          <img src="https://avatars.githubusercontent.com/u/31101792?v=4" alt=""/>
+          <span><span class="name">domeccleston</span></span>
+        </span>
+        <svg class="spark" viewBox="0 0 80 22"><path d="M0,18 L20,17 L40,18 L60,16 L80,17"/></svg>
+        <span class="commits">22</span>
+        <span class="prs">3</span>
+        <span class="lines"><span class="add">+812</span> <span class="rm">−104</span></span>
+      </div>
+
+      <div class="contrib-row">
+        <span class="rank">8</span>
+        <span class="who">
+          <img src="https://avatars.githubusercontent.com/u/7390124?v=4" alt=""/>
+          <span><span class="name">mcstepp</span> <span class="role">· new</span></span>
+        </span>
+        <svg class="spark" viewBox="0 0 80 22"><path d="M0,20 L40,19 L60,16 L80,12"/></svg>
+        <span class="commits">18</span>
+        <span class="prs">2</span>
+        <span class="lines"><span class="add">+2.3k</span> <span class="rm">−411</span></span>
+      </div>
+
+    </div>
+
+    <!-- Time-to-merge histogram -->
+    <div class="ins-card">
+      <div class="head">
+        <div>
+          <h3>Time to merge</h3>
+          <div class="sub">Distribution across 84 merged PRs</div>
+        </div>
+      </div>
+      <div class="hist">
+        <div class="bar" style="height: 18%;" title="6 PRs · &lt;1h"></div>
+        <div class="bar" style="height: 32%;" title="10 PRs · 1-3h"></div>
+        <div class="bar median" style="height: 52%;" title="17 PRs · 3-6h"></div>
+        <div class="bar" style="height: 64%;" title="21 PRs · 6-12h"></div>
+        <div class="bar" style="height: 38%;" title="13 PRs · 12-24h"></div>
+        <div class="bar" style="height: 28%;" title="9 PRs · 1-2d"></div>
+        <div class="bar" style="height: 18%;" title="5 PRs · 2-7d"></div>
+        <div class="bar" style="height: 6%;" title="3 PRs · 7d+"></div>
+      </div>
+      <div class="hist-x">
+        <span>&lt;1h</span>
+        <span>3h</span>
+        <span>6h</span>
+        <span>12h</span>
+        <span>24h</span>
+        <span>2d</span>
+        <span>7d</span>
+        <span>30d+</span>
+      </div>
+      <div class="hist-stats">
+        <div class="s">
+          <span class="lbl">median</span>
+          <span class="v">4h 12m</span>
+        </div>
+        <div class="s">
+          <span class="lbl">p90</span>
+          <span class="v">28h</span>
+        </div>
+        <div class="s">
+          <span class="lbl">p99</span>
+          <span class="v">9.2d</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Community pulse -->
+    <div class="ins-card">
+      <div class="head">
+        <div>
+          <h3>Community</h3>
+          <div class="sub">Aggregate signals</div>
+        </div>
+      </div>
+      <div class="pulse-list">
+        <div>
+          <div class="name">First-time contributors</div>
+          <div class="sub">accepted in last 30d</div>
+        </div>
+        <span class="v">5</span>
+        <span class="d up">+2</span>
+      </div>
+      <div class="pulse-list">
+        <div>
+          <div class="name">Avg time to first response</div>
+          <div class="sub">on new issues</div>
+        </div>
+        <span class="v">2h 41m</span>
+        <span class="d up">↓ 18%</span>
+      </div>
+      <div class="pulse-list">
+        <div>
+          <div class="name">Avg time to close issue</div>
+          <div class="sub">P0/P1 only</div>
+        </div>
+        <span class="v">14h 22m</span>
+        <span class="d up">↓ 8%</span>
+      </div>
+      <div class="pulse-list">
+        <div>
+          <div class="name">Stale PRs</div>
+          <div class="sub">no activity ≥ 14 days</div>
+        </div>
+        <span class="v">7</span>
+        <span class="d up">↓ 3</span>
+      </div>
+      <div class="pulse-list">
+        <div>
+          <div class="name">Reviewer load (top)</div>
+          <div class="sub">chronark · 28 reviews</div>
+        </div>
+        <span class="v">28</span>
+        <span class="d down">↑ 24%</span>
+      </div>
+      <div class="pulse-list">
+        <div>
+          <div class="name">External PR ratio</div>
+          <div class="sub">non-team merges</div>
+        </div>
+        <span class="v">22%</span>
+        <span class="d up">+4pp</span>
+      </div>
+      <div class="pulse-list">
+        <div>
+          <div class="name">Discussions</div>
+          <div class="sub">new threads</div>
+        </div>
+        <span class="v">18</span>
+        <span class="d up">+6</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- PR / Issue throughput -->
+  <section class="two-up">
+
+    <!-- PR throughput line chart -->
+    <div class="ins-card">
+      <div class="head">
+        <div>
+          <h3>Pull request throughput</h3>
+          <div class="sub">Daily — opened, merged, closed without merge</div>
+        </div>
+        <div class="legend">
+          <span class="l"><span class="swatch" style="background: var(--text);"></span>opened</span>
+          <span class="l"><span class="swatch" style="background: var(--text-muted);"></span>merged</span>
+          <span class="l"><span class="swatch" style="background: var(--text-dim);"></span>closed</span>
+        </div>
+      </div>
+      <svg class="lc" viewBox="0 0 600 180" preserveAspectRatio="none">
+        <line class="grid-line" x1="40" y1="20"  x2="600" y2="20" />
+        <line class="grid-line" x1="40" y1="60"  x2="600" y2="60" />
+        <line class="grid-line" x1="40" y1="100" x2="600" y2="100" />
+        <line class="grid-line" x1="40" y1="140" x2="600" y2="140" />
+        <text class="y-tick" x="32" y="24">8</text>
+        <text class="y-tick" x="32" y="64">6</text>
+        <text class="y-tick" x="32" y="104">4</text>
+        <text class="y-tick" x="32" y="144">2</text>
+        <text class="x-tick" x="80"  y="172">Apr 1</text>
+        <text class="x-tick" x="220" y="172">Apr 8</text>
+        <text class="x-tick" x="360" y="172">Apr 15</text>
+        <text class="x-tick" x="500" y="172">Apr 22</text>
+        <text class="x-tick" x="600" y="172">May 1</text>
+        <!-- opened (white) -->
+        <path class="line" stroke="#fafafa" d="M40,90 L60,75 L80,80 L100,60 L120,72 L140,55 L160,65 L180,40 L200,50 L220,70 L240,55 L260,45 L280,35 L300,50 L320,40 L340,55 L360,30 L380,45 L400,35 L420,55 L440,25 L460,40 L480,30 L500,45 L520,30 L540,50 L560,35 L580,40 L600,25"/>
+        <!-- merged (muted) -->
+        <path class="line" stroke="#a1a1aa" d="M40,110 L60,95 L80,100 L100,80 L120,90 L140,75 L160,85 L180,60 L200,70 L220,90 L240,75 L260,65 L280,55 L300,70 L320,60 L340,75 L360,50 L380,65 L400,55 L420,75 L440,45 L460,60 L480,50 L500,65 L520,50 L540,70 L560,55 L580,60 L600,45"/>
+        <!-- closed without merge (dim) -->
+        <path class="line" stroke="#52525b" d="M40,150 L60,150 L80,140 L100,150 L120,140 L140,150 L160,140 L180,150 L200,140 L220,140 L240,150 L260,140 L280,150 L300,140 L320,150 L340,140 L360,150 L380,150 L400,150 L420,150 L440,140 L460,150 L480,140 L500,150 L520,140 L540,150 L560,150 L580,140 L600,150"/>
+      </svg>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <span style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-family: 'JetBrains Mono', monospace;">opened</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; font-feature-settings: 'tnum';">141</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <span style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-family: 'JetBrains Mono', monospace;">merged</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; font-feature-settings: 'tnum';">84 <span style="color: var(--text-muted); font-size: 11px; font-weight: 400;">(60%)</span></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <span style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-family: 'JetBrains Mono', monospace;">backlog</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; font-feature-settings: 'tnum';">51</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Issue throughput -->
+    <div class="ins-card">
+      <div class="head">
+        <div>
+          <h3>Issue throughput</h3>
+          <div class="sub">Daily — opened, closed</div>
+        </div>
+        <div class="legend">
+          <span class="l"><span class="swatch" style="background: var(--text);"></span>opened</span>
+          <span class="l"><span class="swatch" style="background: var(--text-muted);"></span>closed</span>
+        </div>
+      </div>
+      <svg class="lc" viewBox="0 0 600 180" preserveAspectRatio="none">
+        <line class="grid-line" x1="40" y1="20"  x2="600" y2="20" />
+        <line class="grid-line" x1="40" y1="60"  x2="600" y2="60" />
+        <line class="grid-line" x1="40" y1="100" x2="600" y2="100" />
+        <line class="grid-line" x1="40" y1="140" x2="600" y2="140" />
+        <text class="y-tick" x="32" y="24">12</text>
+        <text class="y-tick" x="32" y="64">9</text>
+        <text class="y-tick" x="32" y="104">6</text>
+        <text class="y-tick" x="32" y="144">3</text>
+        <text class="x-tick" x="80"  y="172">Apr 1</text>
+        <text class="x-tick" x="220" y="172">Apr 8</text>
+        <text class="x-tick" x="360" y="172">Apr 15</text>
+        <text class="x-tick" x="500" y="172">Apr 22</text>
+        <text class="x-tick" x="600" y="172">May 1</text>
+        <!-- opened -->
+        <path class="line" stroke="#fafafa" d="M40,80 L60,90 L80,70 L100,85 L120,65 L140,75 L160,55 L180,70 L200,60 L220,80 L240,55 L260,65 L280,50 L300,75 L320,55 L340,80 L360,55 L380,65 L400,50 L420,80 L440,55 L460,70 L480,55 L500,75 L520,55 L540,70 L560,55 L580,65 L600,50"/>
+        <!-- closed -->
+        <path class="line" stroke="#a1a1aa" d="M40,120 L60,110 L80,115 L100,95 L120,105 L140,90 L160,100 L180,80 L200,85 L220,105 L240,85 L260,75 L280,65 L300,80 L320,70 L340,85 L360,60 L380,75 L400,65 L420,85 L440,55 L460,70 L480,60 L500,75 L520,60 L540,80 L560,65 L580,70 L600,55"/>
+      </svg>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <span style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-family: 'JetBrains Mono', monospace;">opened</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; font-feature-settings: 'tnum';">187</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <span style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-family: 'JetBrains Mono', monospace;">closed</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; font-feature-settings: 'tnum';">132</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <span style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-family: 'JetBrains Mono', monospace;">net</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; font-feature-settings: 'tnum'; color: var(--amber);">+55</span>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Code frequency -->
+  <section class="ins-card cf-card">
+    <div class="head">
+      <div>
+        <h3>Code frequency</h3>
+        <div class="sub">Weekly additions and deletions across all branches</div>
+      </div>
+      <div class="legend">
+        <span class="l"><span class="swatch" style="background: var(--green);"></span>added</span>
+        <span class="l"><span class="swatch" style="background: var(--red);"></span>removed</span>
+      </div>
+    </div>
+    <svg class="cf-chart" viewBox="0 0 600 180" preserveAspectRatio="none">
+      <line class="grid-line" x1="40" y1="90" x2="600" y2="90" stroke="var(--border-strong)" stroke-width="1"/>
+      <text class="y-tick" x="32" y="24" style="text-anchor: end; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">+8k</text>
+      <text class="y-tick" x="32" y="58" style="text-anchor: end; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">+4k</text>
+      <text class="y-tick" x="32" y="94" style="text-anchor: end; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">0</text>
+      <text class="y-tick" x="32" y="128" style="text-anchor: end; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">−4k</text>
+      <text class="y-tick" x="32" y="158" style="text-anchor: end; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">−6k</text>
+      <text class="x-tick" x="120" y="172" style="text-anchor: middle; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">Wk 14</text>
+      <text class="x-tick" x="240" y="172" style="text-anchor: middle; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">Wk 15</text>
+      <text class="x-tick" x="360" y="172" style="text-anchor: middle; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">Wk 16</text>
+      <text class="x-tick" x="480" y="172" style="text-anchor: middle; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">Wk 17</text>
+      <text class="x-tick" x="580" y="172" style="text-anchor: middle; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">Wk 18</text>
+      <!-- additions (above zero) -->
+      <path d="M60,90 L120,55 L240,40 L360,30 L480,45 L580,25 L580,90 Z" fill="rgba(52,211,153,0.15)" stroke="none"/>
+      <path d="M60,90 L120,55 L240,40 L360,30 L480,45 L580,25" fill="none" stroke="var(--green)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- deletions (below zero) -->
+      <path d="M60,90 L120,115 L240,128 L360,118 L480,138 L580,108 L580,90 Z" fill="rgba(248,113,113,0.12)" stroke="none"/>
+      <path d="M60,90 L120,115 L240,128 L360,118 L480,138 L580,108" fill="none" stroke="var(--red)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);">
+      <div>
+        <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-family: 'JetBrains Mono', monospace; margin-bottom: 8px;">By language</div>
+        <div class="lang-split"><span class="name">Go</span><span class="bar"><div style="width: 48%;"></div></span><span class="pct">48.5%</span></div>
+        <div class="lang-split"><span class="name">TypeScript</span><span class="bar"><div style="width: 48%;"></div></span><span class="pct">48.0%</span></div>
+        <div class="lang-split"><span class="name">Starlark</span><span class="bar"><div style="width: 2.4%;"></div></span><span class="pct">2.4%</span></div>
+        <div class="lang-split"><span class="name">CSS</span><span class="bar"><div style="width: 0.4%;"></div></span><span class="pct">0.4%</span></div>
+        <div class="lang-split"><span class="name">Other</span><span class="bar"><div style="width: 0.7%;"></div></span><span class="pct">0.7%</span></div>
+      </div>
+      <div>
+        <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-family: 'JetBrains Mono', monospace; margin-bottom: 8px;">By directory</div>
+        <div class="lang-split"><span class="name">svc/gateway</span><span class="bar"><div style="width: 38%;"></div></span><span class="pct">38%</span></div>
+        <div class="lang-split"><span class="name">web/dashboard</span><span class="bar"><div style="width: 22%;"></div></span><span class="pct">22%</span></div>
+        <div class="lang-split"><span class="name">pkg/ratelimit</span><span class="bar"><div style="width: 14%;"></div></span><span class="pct">14%</span></div>
+        <div class="lang-split"><span class="name">cmd/cli</span><span class="bar"><div style="width: 8%;"></div></span><span class="pct">8%</span></div>
+        <div class="lang-split"><span class="name">other</span><span class="bar"><div style="width: 18%;"></div></span><span class="pct">18%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Deploy health -->
+  <section class="dh-grid">
+    <!-- Daily deploys + success rate -->
+    <div class="dh-pane">
+      <div class="head" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px;">
+        <div>
+          <h3 style="font-size: 13px; font-weight: 600; color: var(--text);">Deploys per day</h3>
+          <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px;">All environments combined · 342 total</div>
+        </div>
+        <div class="legend">
+          <span class="l"><span class="swatch" style="background: var(--text);"></span>succeeded</span>
+          <span class="l"><span class="swatch" style="background: var(--red);"></span>failed</span>
+        </div>
+      </div>
+      <div class="cal-heat" id="deploy-heat"></div>
+      <div style="display: flex; justify-content: space-between; margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--text-dim);">
+        <span>Apr 1</span>
+        <span>Apr 15</span>
+        <span>May 1</span>
+      </div>
+    </div>
+
+    <div class="dh-pane">
+      <div class="head" style="margin-bottom: 14px;">
+        <h3 style="font-size: 13px; font-weight: 600;">Build time</h3>
+        <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px;">Median over 30 days</div>
+      </div>
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600; letter-spacing: -0.025em;">1m 56s</div>
+      <div style="font-size: 11px; color: var(--green); margin-top: 4px; font-family: 'JetBrains Mono', monospace;">↓ 12s vs prev 30d</div>
+      <svg viewBox="0 0 200 60" preserveAspectRatio="none" style="width: 100%; height: 60px; margin-top: 16px;">
+        <path d="M0,40 L20,38 L40,42 L60,36 L80,32 L100,28 L120,32 L140,26 L160,24 L180,22 L200,20"
+              fill="none" stroke="var(--text-muted)" stroke-width="1.4" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="dh-pane">
+      <div class="head" style="margin-bottom: 14px;">
+        <h3 style="font-size: 13px; font-weight: 600;">Success rate</h3>
+        <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px;">Production deploys</div>
+      </div>
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600; letter-spacing: -0.025em;">98.4<span style="font-size: 16px; color: var(--text-muted); font-weight: 400;">%</span></div>
+      <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px; font-family: 'JetBrains Mono', monospace;">5 failed · 337 succeeded</div>
+      <svg viewBox="0 0 200 60" preserveAspectRatio="none" style="width: 100%; height: 60px; margin-top: 16px;">
+        <path d="M0,8 L20,8 L40,10 L60,8 L80,8 L100,12 L120,8 L140,8 L160,10 L180,8 L200,8"
+              fill="none" stroke="var(--text-muted)" stroke-width="1.4" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Production traffic -->
+  <section class="ins-card">
+    <div class="head">
+      <div>
+        <h3>Production traffic</h3>
+        <div class="sub">api.unkey.com · last 30 days · split by region</div>
+      </div>
+      <a href="deployment.html" class="card-link" style="font-size: 11px;">Open deployment →</a>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start;">
+      <div>
+        <svg viewBox="0 0 600 180" preserveAspectRatio="none" style="width: 100%; height: 180px;">
+          <line class="grid-line" x1="40" y1="20" x2="600" y2="20" stroke="var(--border)"/>
+          <line class="grid-line" x1="40" y1="60" x2="600" y2="60" stroke="var(--border)"/>
+          <line class="grid-line" x1="40" y1="100" x2="600" y2="100" stroke="var(--border)"/>
+          <line class="grid-line" x1="40" y1="140" x2="600" y2="140" stroke="var(--border)"/>
+          <text x="32" y="24" style="text-anchor: end; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">5k</text>
+          <text x="32" y="64" style="text-anchor: end; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">4k</text>
+          <text x="32" y="104" style="text-anchor: end; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">3k</text>
+          <text x="32" y="144" style="text-anchor: end; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">2k</text>
+          <text x="120" y="172" style="text-anchor: middle; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">Apr 8</text>
+          <text x="280" y="172" style="text-anchor: middle; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">Apr 15</text>
+          <text x="440" y="172" style="text-anchor: middle; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">Apr 22</text>
+          <text x="580" y="172" style="text-anchor: middle; fill: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 9px;">May 1</text>
+          <!-- area fill -->
+          <path d="M40,140 L80,135 L120,130 L160,125 L200,118 L240,115 L280,108 L320,100 L360,95 L400,88 L440,82 L480,75 L520,70 L560,62 L600,55 L600,160 L40,160 Z"
+                fill="rgba(255,255,255,0.04)" stroke="none"/>
+          <!-- traffic line -->
+          <path d="M40,140 L80,135 L120,130 L160,125 L200,118 L240,115 L280,108 L320,100 L360,95 L400,88 L440,82 L480,75 L520,70 L560,62 L600,55"
+                fill="none" stroke="var(--text)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+          <!-- p99 latency line (overlay, scaled) -->
+          <path d="M40,30 L80,32 L120,28 L160,30 L200,28 L240,32 L280,30 L320,28 L360,32 L400,30 L440,28 L480,30 L520,32 L560,30 L600,30"
+                fill="none" stroke="var(--text-dim)" stroke-width="1.2" stroke-dasharray="3 2" stroke-linejoin="round"/>
+        </svg>
+        <div style="display: flex; gap: 18px; font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+          <span><span style="display: inline-block; width: 16px; height: 1.6px; background: var(--text); vertical-align: middle; margin-right: 6px;"></span>req/s · current 4.2k</span>
+          <span><span style="display: inline-block; width: 16px; border-top: 1.6px dashed var(--text-dim); vertical-align: middle; margin-right: 6px;"></span>p99 latency · 87ms</span>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-family: 'JetBrains Mono', monospace; margin-bottom: 10px;">Per region · last hour</div>
+        <div class="tr-row">
+          <span class="reg-name"><span class="dot"></span>us-east-1</span>
+          <span class="bar"><div style="width: 78%;"></div></span>
+          <span class="num">1.8k</span>
+          <span class="num muted">71</span>
+          <span class="num muted">42%</span>
+        </div>
+        <div class="tr-row">
+          <span class="reg-name"><span class="dot"></span>eu-west-1</span>
+          <span class="bar"><div style="width: 48%;"></div></span>
+          <span class="num">1.1k</span>
+          <span class="num muted">82</span>
+          <span class="num muted">38%</span>
+        </div>
+        <div class="tr-row">
+          <span class="reg-name"><span class="dot"></span>ap-south-1</span>
+          <span class="bar"><div style="width: 35%;"></div></span>
+          <span class="num">812</span>
+          <span class="num muted">94</span>
+          <span class="num muted">31%</span>
+        </div>
+        <div class="tr-row">
+          <span class="reg-name"><span class="dot amber"></span>sa-east-1</span>
+          <span class="bar"><div style="width: 20%; background: var(--amber);"></div></span>
+          <span class="num">487</span>
+          <span class="num amber">147</span>
+          <span class="num amber">78%</span>
+        </div>
+        <div style="display: grid; grid-template-columns: 100px 1fr 70px 60px 70px; gap: 10px; padding: 8px 0; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; border-top: 1px solid var(--border); margin-top: 6px;">
+          <span>region</span>
+          <span>load</span>
+          <span style="text-align: right;">req/s</span>
+          <span style="text-align: right;">p99ms</span>
+          <span style="text-align: right;">cpu</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="wm">
+      <svg viewBox="0 0 83 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M76.1881 28H66.859V24.8889H79.2979L76.1881 28Z" fill="currentColor"/><path d="M82.4076 21.7778L79.2979 24.8889V6.22222H82.4076V21.7778Z" fill="currentColor"/><path d="M3.10972 6.22222V18.6667H12.4389L9.32916 21.7778H3.10972C1.3916 21.7778 0 20.3856 0 18.6667V6.22222H3.10972Z" fill="currentColor"/><path d="M20.2132 9.33333V21.7778H17.1035V12.4444L20.2132 9.33333Z" fill="currentColor"/><path d="M29.5423 6.22222C31.2605 6.22222 32.6521 7.61444 32.6521 9.33333V21.7778H29.5423V9.33333H20.2132L23.3229 6.22222H29.5423Z" fill="currentColor"/><path d="M37.3166 14.2645L45.3553 6.22222H49.754L41.9797 14L49.7555 21.7778H45.3568L39.781 16.1995L37.3166 18.6636V21.7778H34.2069V3.11111L37.3166 0V14.2645Z" fill="currentColor"/><path d="M62.1944 6.22222C63.911 6.22222 65.3041 7.61444 65.3041 9.33333V12.4444C65.3041 14.1633 63.911 15.5556 62.1944 15.5556H52.8652V18.6667H65.3041V21.7778H52.8652C52.007 21.7778 51.2296 21.4293 50.6667 20.8662C50.1039 20.3031 49.7555 19.5253 49.7555 18.6667V12.4444L52.8652 9.33333V12.4444H62.1944V9.33333H52.8652L55.975 6.22222H62.1944Z" fill="currentColor"/><path d="M69.9687 6.22222V18.6667H79.2979L76.1881 21.7778H69.9687C68.2506 21.7778 66.859 20.3856 66.859 18.6667V6.22222H69.9687Z" fill="currentColor"/><path d="M15.5486 15.5556L12.4389 18.6667V6.22222H15.5486V15.5556Z" fill="currentColor"/></svg>
+      <span>Ship APIs, not infrastructure.</span>
+    </span>
+    <div class="links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="repo.html">Repo</a>
+      <a href="prs.html">PRs</a>
+      <a href="deployments.html">Deployments</a>
+    </div>
+  </footer>
+
+</main>
+
+<script>
+  // Activity stacked bars (30 days)
+  (function () {
+    const days = [
+      [22,3,8],[18,2,5],[34,4,12],[28,3,9],[14,2,4],[8,1,3],[10,1,4], // wk 1
+      [42,5,15],[38,4,11],[51,7,18],[44,5,14],[36,4,12],[15,2,4],[12,2,3], // wk 2
+      [48,6,16],[55,8,21],[42,5,15],[39,5,12],[58,9,24],[18,2,5],[14,1,4], // wk 3
+      [62,9,28],[58,8,22],[51,7,18],[64,10,32],[48,6,16],[22,2,8],[18,2,6], // wk 4
+      [54,7,20],[68,11,37], // last 2 days
+    ];
+    const max = 60;
+    const grid = document.getElementById('activity-grid');
+    const xa = document.getElementById('activity-x');
+
+    grid.innerHTML = days.map((d, i) => {
+      const [c, p, dep] = d;
+      const ch = (c / max) * 100;
+      const ph = (p / max) * 100;
+      const dh = (dep / max) * 100;
+      return `<div class="day" title="${c} commits · ${p} PRs · ${dep} deploys">
+        <div class="seg deploys" style="height:${dh}%"></div>
+        <div class="seg prs" style="height:${ph}%"></div>
+        <div class="seg commits" style="height:${ch}%"></div>
+      </div>`;
+    }).join('');
+
+    xa.innerHTML = `<span style="margin-left: 36px;">Apr 1</span><span>Apr 8</span><span>Apr 15</span><span>Apr 22</span><span>May 1</span>`;
+  })();
+
+  // Deploy heatmap (30 days × 4 envs)
+  (function () {
+    const heat = document.getElementById('deploy-heat');
+    if (!heat) return;
+    const data = [];
+    for (let i = 0; i < 30; i++) {
+      // deterministic deploy count: more on weekdays
+      const day = i % 7;
+      const weekend = (day === 5 || day === 6);
+      const r = Math.abs(Math.sin(i * 12.9898 + 78.233) * 43758.5453) % 1;
+      const score = (weekend ? 0.3 : 0.7) + r * 0.5;
+      let lvl;
+      if (score < 0.3) lvl = '';
+      else if (score < 0.6) lvl = 'l1';
+      else if (score < 0.85) lvl = 'l2';
+      else if (score < 1.05) lvl = 'l3';
+      else lvl = 'l4';
+      // 2 of 30 days have a fail
+      const fail = (i === 11 || i === 23);
+      data.push(fail ? 'fail' : lvl);
+    }
+    heat.innerHTML = data.map(c => `<div class="cell ${c}"></div>`).join('');
+  })();
+</script>
+
+</body>
+</html>
