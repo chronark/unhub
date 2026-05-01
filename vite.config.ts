@@ -4,11 +4,11 @@ import { resolve } from "path";
 export default defineConfig({
   server: {
     open: "/dashboard.html",
-    allowedHosts: [".unkey.app"],
+    allowedHosts: true,
   },
   preview: {
     open: "/dashboard.html",
-    allowedHosts: [".unkey.app"],
+    allowedHosts: true,
   },
   build: {
     rollupOptions: {
