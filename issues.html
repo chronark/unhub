@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Issues · unkeyed/unkey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .filter-pills { display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--border-strong); border-radius: 7px; padding: 3px; }
+  .filter-pills a {
+    font-size: 12px;
+    padding: 5px 11px;
+    border-radius: 5px;
+    color: var(--text-muted);
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .filter-pills a:hover { color: var(--text); }
+  .filter-pills a.active { background: var(--panel-2); color: var(--text); }
+  .filter-pills a .count { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-dim); }
+  .filter-pills a.active .count { color: var(--text-muted); }
+  .filter-search {
+    flex: 1;
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    padding: 6px 11px;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 480px;
+  }
+  .filter-search svg { color: var(--text-dim); }
+
+  /* label distribution row (above table) */
+  .label-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+  .label-strip .ttl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; font-family: 'JetBrains Mono', monospace; margin-right: 8px; align-self: center; }
+  .label-strip a {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--panel-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    padding: 2px 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .label-strip a:hover { color: var(--text); }
+  .label-strip a .ct { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-dim); }
+
+  .list-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .list-row {
+    padding: 14px 22px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    border-top: 1px solid var(--border);
+    transition: background .12s;
+  }
+  .list-row:first-child { border-top: none; }
+  .list-row:hover { background: var(--panel-2); }
+  .list-row .ic { flex-shrink: 0; width: 16px; height: 16px; margin-top: 2px; }
+  .list-row .body { flex: 1; min-width: 0; }
+  .list-row .top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .list-row .ttl {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 0 1 auto;
+  }
+  .list-row .ttl:hover { text-decoration: underline; text-decoration-color: var(--text-dim); }
+  .list-row .ttl-num { color: var(--text-muted); font-weight: 500; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+  .list-row .meta {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .list-row .meta img.av {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .list-row .meta .who { color: var(--text-muted); font-weight: 500; }
+  .list-row .right {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .list-row .right .assignees img {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+    margin-left: -6px;
+  }
+  .list-row .right .assignees img:first-child { margin-left: 0; }
+  .list-row .right .when { font-size: 11px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; min-width: 60px; text-align: right; }
+  .list-row .right .comments {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 22px;
+    background: var(--panel-2);
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .pagination .pager { display: flex; gap: 4px; }
+  .pagination .pager a {
+    padding: 4px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background: var(--panel);
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .pagination .pager a:hover { color: var(--text); }
+  .pagination .pager a.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="brand">
+    <a href="dashboard.html" class="wordmark"><svg viewBox="0 0 83 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M76.1881 28H66.859V24.8889H79.2979L76.1881 28Z" fill="currentColor"/><path d="M82.4076 21.7778L79.2979 24.8889V6.22222H82.4076V21.7778Z" fill="currentColor"/><path d="M3.10972 6.22222V18.6667H12.4389L9.32916 21.7778H3.10972C1.3916 21.7778 0 20.3856 0 18.6667V6.22222H3.10972Z" fill="currentColor"/><path d="M20.2132 9.33333V21.7778H17.1035V12.4444L20.2132 9.33333Z" fill="currentColor"/><path d="M29.5423 6.22222C31.2605 6.22222 32.6521 7.61444 32.6521 9.33333V21.7778H29.5423V9.33333H20.2132L23.3229 6.22222H29.5423Z" fill="currentColor"/><path d="M37.3166 14.2645L45.3553 6.22222H49.754L41.9797 14L49.7555 21.7778H45.3568L39.781 16.1995L37.3166 18.6636V21.7778H34.2069V3.11111L37.3166 0V14.2645Z" fill="currentColor"/><path d="M62.1944 6.22222C63.911 6.22222 65.3041 7.61444 65.3041 9.33333V12.4444C65.3041 14.1633 63.911 15.5556 62.1944 15.5556H52.8652V18.6667H65.3041V21.7778H52.8652C52.007 21.7778 51.2296 21.4293 50.6667 20.8662C50.1039 20.3031 49.7555 19.5253 49.7555 18.6667V12.4444L52.8652 9.33333V12.4444H62.1944V9.33333H52.8652L55.975 6.22222H62.1944Z" fill="currentColor"/><path d="M69.9687 6.22222V18.6667H79.2979L76.1881 21.7778H69.9687C68.2506 21.7778 66.859 20.3856 66.859 18.6667V6.22222H69.9687Z" fill="currentColor"/><path d="M15.5486 15.5556L12.4389 18.6667V6.22222H15.5486V15.5556Z" fill="currentColor"/></svg></a>
+    <span class="crumb-sep">›</span>
+    <a href="#" class="crumb-org">unkeyed</a>
+    <span class="crumb-sep">›</span>
+    <a href="repo.html" class="crumb-proj">unkey<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M4.427 7.427l3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z"/></svg></a>
+    <a href="deployment.html" class="prod-chip"><span class="ldot"></span>production <span class="v">v2.0.132</span></a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search<kbd>⌘K</kbd></div>
+    <a href="#" class="icon-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot"></span></a>
+    <img class="avatar" src="https://avatars.githubusercontent.com/u/18246773?v=4" alt="chronark"/>
+  </div>
+</nav>
+
+<main>
+  <section class="repo-header">
+    <div class="repo-id-block">
+      <h1 class="repo-title">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" style="color: var(--text-muted);"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1H4.5a1 1 0 0 0-1 1v7.55a2.5 2.5 0 0 1 1-.2h7.5Z"/></svg>
+        <span class="ns">unkeyed</span><span class="slash">/</span><a href="repo.html">unkey</a>
+        <span class="vis">public</span>
+      </h1>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <a href="repo.html" class="tab">Code</a>
+    <a href="issues.html" class="tab active">Issues <span class="tcount">192</span></a>
+    <a href="prs.html" class="tab">Pull requests <span class="tcount">51</span></a>
+    <a href="deployments.html" class="tab">Deployments <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-left:2px;box-shadow:0 0 0 3px rgba(52,211,153,0.12);"></span></a>
+    <a href="#" class="tab">Security</a>
+    <a href="#" class="tab">Insights</a>
+  </nav>
+
+  <div class="filter-bar">
+    <div class="filter-pills">
+      <a href="#" class="active">Open <span class="count">192</span></a>
+      <a href="#">Closed <span class="count">3,847</span></a>
+    </div>
+    <div class="filter-search">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      is:issue is:open
+    </div>
+    <a href="#" class="btn-ghost">Author</a>
+    <a href="#" class="btn-ghost">Label</a>
+    <a href="#" class="btn-ghost">Assignee</a>
+    <a href="#" class="btn-ghost">Sort</a>
+  </div>
+
+  <div class="label-strip">
+    <span class="ttl">Top labels</span>
+    <a href="#"><span style="width:8px;height:8px;border-radius:50%;background:var(--red);"></span>bug <span class="ct">38</span></a>
+    <a href="#"><span style="width:8px;height:8px;border-radius:50%;background:var(--text-muted);"></span>enhancement <span class="ct">71</span></a>
+    <a href="#"><span style="width:8px;height:8px;border-radius:50%;background:var(--text-muted);"></span>good first issue <span class="ct">14</span></a>
+    <a href="#"><span style="width:8px;height:8px;border-radius:50%;background:var(--text-muted);"></span>gateway <span class="ct">22</span></a>
+    <a href="#"><span style="width:8px;height:8px;border-radius:50%;background:var(--text-muted);"></span>dashboard <span class="ct">31</span></a>
+    <a href="#"><span style="width:8px;height:8px;border-radius:50%;background:var(--text-muted);"></span>deploy <span class="ct">19</span></a>
+    <a href="#"><span style="width:8px;height:8px;border-radius:50%;background:var(--amber);"></span>P1 <span class="ct">8</span></a>
+    <a href="#"><span style="width:8px;height:8px;border-radius:50%;background:var(--red);"></span>P0 <span class="ct">1</span></a>
+  </div>
+
+  <div class="list-card">
+
+    <div class="list-row">
+      <svg class="ic" viewBox="0 0 16 16" fill="#34d399"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Z"/></svg>
+      <div class="body">
+        <div class="top">
+          <a href="issue.html" class="ttl">Gateway policy returns 0 instead of 401/403</a>
+          <span class="ttl-num">#6013</span>
+          <span class="lbl bug">bug</span>
+          <span class="lbl team">core team</span>
+          <span class="lbl p1">P1</span>
+          <span class="lbl">gateway</span>
+        </div>
+        <div class="meta">
+          opened yesterday by <img class="av" src="https://avatars.githubusercontent.com/u/45409975?v=4" alt=""/><span class="who">perkinsjr</span>
+          · affects <a href="deployment.html" style="color: var(--text); border-bottom: 1px solid var(--text-dim);">v2.0.132</a>
+          · linked PR <a href="pr.html" style="color: var(--text); border-bottom: 1px solid var(--text-dim);">#6018</a>
+        </div>
+      </div>
+      <div class="right">
+        <span class="assignees">
+          <img src="https://avatars.githubusercontent.com/u/18246773?v=4" alt=""/>
+        </span>
+        <span class="comments">💬 4</span>
+        <span class="when">1d</span>
+      </div>
+    </div>
+
+    <div class="list-row">
+      <svg class="ic" viewBox="0 0 16 16" fill="#34d399"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"/></svg>
+      <div class="body">
+        <div class="top">
+          <a href="issue.html" class="ttl">Split pasted key=value in environment variable modal</a>
+          <span class="ttl-num">#6017</span>
+          <span class="lbl">ux</span>
+          <span class="lbl">dashboard</span>
+        </div>
+        <div class="meta">
+          opened today by <img class="av" src="https://avatars.githubusercontent.com/u/18246773?v=4" alt=""/><span class="who">chronark</span>
+        </div>
+      </div>
+      <div class="right">
+        <span class="comments">💬 1</span>
+        <span class="when">today</span>
+      </div>
+    </div>
+
+    <div class="list-row">
+      <svg class="ic" viewBox="0 0 16 16" fill="#34d399"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Z"/></svg>
+      <div class="body">
+        <div class="top">
+          <a href="issue.html" class="ttl">Make deployment filter searchable and cap results</a>
+          <span class="ttl-num">#6016</span>
+          <span class="lbl">ux</span>
+          <span class="lbl">dashboard</span>
+        </div>
+        <div class="meta">
+          opened today by <img class="av" src="https://avatars.githubusercontent.com/u/53355483?v=4" alt=""/><span class="who">Flo4604</span>
+        </div>
+      </div>
+      <div class="right">
+        <span class="comments">💬 1</span>
+        <span class="when">today</span>
+      </div>
+    </div>
+
+    <div class="list-row">
+      <svg class="ic" viewBox="0 0 16 16" fill="#34d399"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Z"/></svg>
+      <div class="body">
+        <div class="top">
+          <a href="issue.html" class="ttl">Retry Let's Encrypt certificate issuance errors</a>
+          <span class="ttl-num">#6015</span>
+          <span class="lbl bug">bug</span>
+          <span class="lbl">deploy</span>
+        </div>
+        <div class="meta">
+          opened today by <img class="av" src="https://avatars.githubusercontent.com/u/53355483?v=4" alt=""/><span class="who">Flo4604</span>
+        </div>
+      </div>
+      <div class="right">
+        <span class="assignees">
+          <img src="https://avatars.githubusercontent.com/u/53355483?v=4" alt=""/>
+        </span>
+        <span class="comments">💬 2</span>
+        <span class="when">today</span>
+      </div>
+    </div>
+
+    <div class="list-row">
+      <svg class="ic" viewBox="0 0 16 16" fill="#34d399"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Z"/></svg>
+      <div class="body">
+        <div class="top">
+          <a href="issue.html" class="ttl">Allow keys to have deploy permissions for certain projects</a>
+          <span class="ttl-num">#6014</span>
+          <span class="lbl">enhancement</span>
+          <span class="lbl">deploy</span>
+        </div>
+        <div class="meta">
+          opened yesterday by <img class="av" src="https://avatars.githubusercontent.com/u/45409975?v=4" alt=""/><span class="who">perkinsjr</span>
+        </div>
+      </div>
+      <div class="right">
+        <span class="comments">💬 1</span>
+        <span class="when">1d</span>
+      </div>
+    </div>
+
+    <div class="list-row">
+      <svg class="ic" viewBox="0 0 16 16" fill="#34d399"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Z"/></svg>
+      <div class="body">
+        <div class="top">
+          <a href="issue.html" class="ttl">Cold-start latency on sa-east-1 over 800ms</a>
+          <span class="ttl-num">#5998</span>
+          <span class="lbl bug">bug</span>
+          <span class="lbl">infra</span>
+          <span class="lbl">deploy</span>
+        </div>
+        <div class="meta">
+          opened 2 days ago by <img class="av" src="https://avatars.githubusercontent.com/u/18246773?v=4" alt=""/><span class="who">chronark</span>
+          · affects <a href="deployment.html" style="color: var(--text); border-bottom: 1px solid var(--text-dim);">v2.0.132</a>
+        </div>
+      </div>
+      <div class="right">
+        <span class="assignees">
+          <img src="https://avatars.githubusercontent.com/u/18246773?v=4" alt=""/>
+          <img src="https://avatars.githubusercontent.com/u/53355483?v=4" alt=""/>
+        </span>
+        <span class="comments">💬 7</span>
+        <span class="when">2d</span>
+      </div>
+    </div>
+
+    <div class="list-row">
+      <svg class="ic" viewBox="0 0 16 16" fill="#34d399"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Z"/></svg>
+      <div class="body">
+        <div class="top">
+          <a href="issue.html" class="ttl">OpenAPI diff viewer crashes on schemas with circular $ref</a>
+          <span class="ttl-num">#5993</span>
+          <span class="lbl bug">bug</span>
+          <span class="lbl">dashboard</span>
+        </div>
+        <div class="meta">
+          opened 3 days ago by <img class="av" src="https://avatars.githubusercontent.com/u/45409975?v=4" alt=""/><span class="who">perkinsjr</span>
+        </div>
+      </div>
+      <div class="right">
+        <span class="comments">💬 3</span>
+        <span class="when">3d</span>
+      </div>
+    </div>
+
+    <div class="list-row">
+      <svg class="ic" viewBox="0 0 16 16" fill="#34d399"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Z"/></svg>
+      <div class="body">
+        <div class="top">
+          <a href="issue.html" class="ttl">Add HTTP/2 cleartext support to the gateway proxy</a>
+          <span class="ttl-num">#5987</span>
+          <span class="lbl">enhancement</span>
+          <span class="lbl">gateway</span>
+        </div>
+        <div class="meta">
+          opened 3 days ago by <img class="av" src="https://avatars.githubusercontent.com/u/78000?v=4" alt=""/><span class="who">imeyer</span>
+        </div>
+      </div>
+      <div class="right">
+        <span class="comments">💬 5</span>
+        <span class="when">3d</span>
+      </div>
+    </div>
+
+    <div class="list-row">
+      <svg class="ic" viewBox="0 0 16 16" fill="#34d399"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Z"/></svg>
+      <div class="body">
+        <div class="top">
+          <a href="issue.html" class="ttl">CLI: `unkey deploy --rollback` should support specific deployment ID</a>
+          <span class="ttl-num">#5972</span>
+          <span class="lbl">enhancement</span>
+          <span class="lbl">cli</span>
+        </div>
+        <div class="meta">
+          opened 4 days ago by <img class="av" src="https://avatars.githubusercontent.com/u/18246773?v=4" alt=""/><span class="who">chronark</span>
+          · linked PR <a href="pr.html" style="color: var(--text); border-bottom: 1px solid var(--text-dim);">#5972</a>
+        </div>
+      </div>
+      <div class="right">
+        <span class="assignees">
+          <img src="https://avatars.githubusercontent.com/u/45409975?v=4" alt=""/>
+        </span>
+        <span class="comments">💬 4</span>
+        <span class="when">4d</span>
+      </div>
+    </div>
+
+    <div class="list-row">
+      <svg class="ic" viewBox="0 0 16 16" fill="#34d399"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Z"/></svg>
+      <div class="body">
+        <div class="top">
+          <a href="issue.html" class="ttl">Document Domain Connect provider list and fallback behaviour</a>
+          <span class="ttl-num">#5950</span>
+          <span class="lbl">docs</span>
+          <span class="lbl">deploy</span>
+        </div>
+        <div class="meta">
+          opened 5 days ago by <img class="av" src="https://avatars.githubusercontent.com/u/53355483?v=4" alt=""/><span class="who">Flo4604</span>
+        </div>
+      </div>
+      <div class="right">
+        <span class="comments">💬 0</span>
+        <span class="when">5d</span>
+      </div>
+    </div>
+
+    <div class="list-row">
+      <svg class="ic" viewBox="0 0 16 16" fill="#34d399"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Z"/></svg>
+      <div class="body">
+        <div class="top">
+          <a href="issue.html" class="ttl">Add AI-assisted policy editor to dashboard</a>
+          <span class="ttl-num">#5780</span>
+          <span class="lbl">enhancement</span>
+          <span class="lbl">gateway</span>
+          <span class="lbl">dashboard</span>
+        </div>
+        <div class="meta">
+          opened 12 days ago by <img class="av" src="https://avatars.githubusercontent.com/u/21091016?v=4" alt=""/><span class="who">ogzhanolguncu</span>
+          · linked PR <a href="pr.html" style="color: var(--text); border-bottom: 1px solid var(--text-dim);">#5804</a>
+        </div>
+      </div>
+      <div class="right">
+        <span class="assignees">
+          <img src="https://avatars.githubusercontent.com/u/21091016?v=4" alt=""/>
+        </span>
+        <span class="comments">💬 14</span>
+        <span class="when">12d</span>
+      </div>
+    </div>
+
+    <div class="list-row">
+      <svg class="ic" viewBox="0 0 16 16" fill="#34d399"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Z"/></svg>
+      <div class="body">
+        <div class="top">
+          <a href="issue.html" class="ttl">Support multi-region database for usage analytics</a>
+          <span class="ttl-num">#5712</span>
+          <span class="lbl">enhancement</span>
+          <span class="lbl">analytics</span>
+        </div>
+        <div class="meta">
+          opened 18 days ago by <img class="av" src="https://avatars.githubusercontent.com/u/45409975?v=4" alt=""/><span class="who">perkinsjr</span>
+        </div>
+      </div>
+      <div class="right">
+        <span class="comments">💬 9</span>
+        <span class="when">18d</span>
+      </div>
+    </div>
+
+    <div class="list-row">
+      <svg class="ic" viewBox="0 0 16 16" fill="#34d399"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Z"/></svg>
+      <div class="body">
+        <div class="top">
+          <a href="issue.html" class="ttl">Show diff between deploy environment variables on promote</a>
+          <span class="ttl-num">#5688</span>
+          <span class="lbl">enhancement</span>
+          <span class="lbl">deploy</span>
+          <span class="lbl">good first issue</span>
+        </div>
+        <div class="meta">
+          opened 22 days ago by <img class="av" src="https://avatars.githubusercontent.com/u/18246773?v=4" alt=""/><span class="who">chronark</span>
+        </div>
+      </div>
+      <div class="right">
+        <span class="comments">💬 6</span>
+        <span class="when">22d</span>
+      </div>
+    </div>
+
+    <div class="pagination">
+      <span>Showing <strong style="color: var(--text);">12</strong> of 192 open issues</span>
+      <div class="pager">
+        <a href="#">←</a>
+        <a href="#" class="active">1</a>
+        <a href="#">2</a>
+        <a href="#">3</a>
+        <a href="#">…</a>
+        <a href="#">17</a>
+        <a href="#">→</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="wm">
+      <svg viewBox="0 0 83 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M76.1881 28H66.859V24.8889H79.2979L76.1881 28Z" fill="currentColor"/><path d="M82.4076 21.7778L79.2979 24.8889V6.22222H82.4076V21.7778Z" fill="currentColor"/><path d="M3.10972 6.22222V18.6667H12.4389L9.32916 21.7778H3.10972C1.3916 21.7778 0 20.3856 0 18.6667V6.22222H3.10972Z" fill="currentColor"/><path d="M20.2132 9.33333V21.7778H17.1035V12.4444L20.2132 9.33333Z" fill="currentColor"/><path d="M29.5423 6.22222C31.2605 6.22222 32.6521 7.61444 32.6521 9.33333V21.7778H29.5423V9.33333H20.2132L23.3229 6.22222H29.5423Z" fill="currentColor"/><path d="M37.3166 14.2645L45.3553 6.22222H49.754L41.9797 14L49.7555 21.7778H45.3568L39.781 16.1995L37.3166 18.6636V21.7778H34.2069V3.11111L37.3166 0V14.2645Z" fill="currentColor"/><path d="M62.1944 6.22222C63.911 6.22222 65.3041 7.61444 65.3041 9.33333V12.4444C65.3041 14.1633 63.911 15.5556 62.1944 15.5556H52.8652V18.6667H65.3041V21.7778H52.8652C52.007 21.7778 51.2296 21.4293 50.6667 20.8662C50.1039 20.3031 49.7555 19.5253 49.7555 18.6667V12.4444L52.8652 9.33333V12.4444H62.1944V9.33333H52.8652L55.975 6.22222H62.1944Z" fill="currentColor"/><path d="M69.9687 6.22222V18.6667H79.2979L76.1881 21.7778H69.9687C68.2506 21.7778 66.859 20.3856 66.859 18.6667V6.22222H69.9687Z" fill="currentColor"/><path d="M15.5486 15.5556L12.4389 18.6667V6.22222H15.5486V15.5556Z" fill="currentColor"/></svg>
+      <span>Ship APIs, not infrastructure.</span>
+    </span>
+    <div class="links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="repo.html">Repo</a>
+      <a href="prs.html">PRs</a>
+      <a href="deployments.html">Deployments</a>
+    </div>
+  </footer>
+
+</main>
+
+</body>
+</html>
