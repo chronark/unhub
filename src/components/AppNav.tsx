@@ -353,132 +353,291 @@ const NAV: ReadonlyArray<NavEntry> = [
   },
 ];
 
-export function AppNav({ active }: { active: NavId }) {
+export function AppNav() {
   return (
-    <>
-      <nav className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-canvas/75 px-7 backdrop-blur-md">
-        <div className="flex min-w-0 items-center gap-3">
-          <Link to="/app" className="flex h-[22px] items-center text-fg shrink-0">
-            <UnkeyLogo />
-          </Link>
-          <span className="select-none text-sm text-fg-dim">/</span>
-          <button className="inline-flex items-center gap-2 rounded-md border border-line-strong bg-surface px-2.5 py-1 text-[13px] hover:bg-surface-2">
-            <span className="size-5 rounded-md bg-gradient-to-br from-cyan to-blue" />
-            <span className="font-medium text-fg">chronark</span>
-            <span className="rounded-full border border-line-strong px-1.5 py-px font-mono text-[9px] uppercase tracking-wider text-fg-muted">free</span>
-            <svg width="9" height="9" viewBox="0 0 16 16" fill="currentColor" className="text-fg-dim">
-              <path d="M4.427 7.427l3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z" />
-            </svg>
-          </button>
-        </div>
-        <div className="flex items-center gap-2.5">
-          <a href="#" className="rounded-md px-2.5 py-1 text-xs text-fg-muted hover:bg-surface hover:text-fg">Docs</a>
-          <a href="#" className="rounded-md px-2.5 py-1 text-xs text-fg-muted hover:bg-surface hover:text-fg">Support</a>
-          <a href="#" className="rounded-md border border-line-strong bg-surface px-2.5 py-1 text-xs hover:bg-surface-2">⌘K</a>
-          <ThemeToggle />
-          <a href="#" className="relative grid h-8 w-8 place-items-center rounded-md border border-line text-fg-muted hover:border-line-strong hover:text-fg" aria-label="Notifications">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-            </svg>
-            <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-cyan [box-shadow:0_0_6px_rgba(34,211,238,0.7)]" />
-          </a>
-          <img className="size-7 rounded-full border border-white/10 object-cover" src="https://avatars.githubusercontent.com/u/18246773?v=4" alt="chronark" />
-        </div>
-      </nav>
-      <nav className="relative z-20 border-b border-line bg-canvas/75 px-7 backdrop-blur-md">
-        <div className="flex max-w-[1320px] mx-auto gap-1 overflow-x-visible">
-          {NAV.map((entry) =>
-            entry.kind === "link" ? (
-              <SimpleTab key={entry.id} entry={entry} active={entry.id === active} />
-            ) : (
-              <GroupTab key={entry.id} entry={entry} active={entry.id === active} />
-            ),
-          )}
-        </div>
-      </nav>
-    </>
+    <nav className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-canvas/75 px-7 backdrop-blur-md">
+      <div className="flex min-w-0 items-center gap-3">
+        <Link to="/app" className="flex h-[22px] items-center text-fg shrink-0">
+          <UnkeyLogo />
+        </Link>
+        <span className="select-none text-sm text-fg-dim">/</span>
+        <button className="inline-flex items-center gap-2 rounded-md border border-line-strong bg-surface px-2.5 py-1 text-[13px] hover:bg-surface-2">
+          <span className="size-5 rounded-md bg-gradient-to-br from-cyan to-blue" />
+          <span className="font-medium text-fg">chronark</span>
+          <span className="rounded-full border border-line-strong px-1.5 py-px font-mono text-[9px] uppercase tracking-wider text-fg-muted">free</span>
+          <svg width="9" height="9" viewBox="0 0 16 16" fill="currentColor" className="text-fg-dim">
+            <path d="M4.427 7.427l3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z" />
+          </svg>
+        </button>
+      </div>
+      <div className="flex items-center gap-2.5">
+        <a href="#" className="rounded-md px-2.5 py-1 text-xs text-fg-muted hover:bg-surface hover:text-fg">Docs</a>
+        <a href="#" className="rounded-md px-2.5 py-1 text-xs text-fg-muted hover:bg-surface hover:text-fg">Support</a>
+        <a href="#" className="rounded-md border border-line-strong bg-surface px-2.5 py-1 text-xs hover:bg-surface-2">⌘K</a>
+        <ThemeToggle />
+        <a href="#" className="relative grid h-8 w-8 place-items-center rounded-md border border-line text-fg-muted hover:border-line-strong hover:text-fg" aria-label="Notifications">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+          </svg>
+          <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-cyan [box-shadow:0_0_6px_rgba(34,211,238,0.7)]" />
+        </a>
+        <img className="size-7 rounded-full border border-white/10 object-cover" src="https://avatars.githubusercontent.com/u/18246773?v=4" alt="chronark" />
+      </div>
+    </nav>
   );
 }
 
-function SimpleTab({ entry, active }: { entry: SimpleEntry; active: boolean }) {
-  const inboxAccent = entry.id === "inbox";
+export function AppSidebar({ active, currentPath }: { active: NavId; currentPath: string }) {
+  return (
+    <aside className="sticky top-14 z-20 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 overflow-y-auto border-r border-line bg-canvas/60 backdrop-blur-sm md:block">
+      <nav className="flex flex-col gap-px py-3">
+        {NAV.map((entry) =>
+          entry.kind === "link" ? (
+            <SidebarLink
+              key={entry.id}
+              entry={entry}
+              active={entry.id === active}
+              currentPath={currentPath}
+            />
+          ) : (
+            <SidebarGroup
+              key={entry.id}
+              entry={entry}
+              active={entry.id === active}
+              currentPath={currentPath}
+            />
+          ),
+        )}
+      </nav>
+    </aside>
+  );
+}
+
+function SidebarLink({
+  entry,
+  active,
+  currentPath,
+}: {
+  entry: SimpleEntry;
+  active: boolean;
+  currentPath: string;
+}) {
+  const isCurrent = currentPath === entry.to;
   return (
     <Link
       to={entry.to as LinkProps["to"]}
-      className={`-mb-px inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-[13px] transition-colors ${
-        active ? "border-fg text-fg" : "border-transparent text-fg-muted hover:text-fg"
-      } ${inboxAccent ? "ring-cyan" : ""}`}
+      className={`mx-2 flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${
+        isCurrent
+          ? "bg-surface text-fg"
+          : active
+            ? "text-fg hover:bg-surface"
+            : "text-fg-muted hover:bg-surface hover:text-fg"
+      }`}
     >
-      {entry.label}
+      <span className="flex items-center gap-2">
+        <NavGlyph id={entry.id} />
+        <span className="font-medium">{entry.label}</span>
+      </span>
       {entry.pill && <PillView pill={entry.pill} />}
     </Link>
   );
 }
 
-function GroupTab({ entry, active }: { entry: GroupEntry; active: boolean }) {
-  const panelWidth = entry.columns === 2 ? "w-[420px]" : "w-[300px]";
+function SidebarGroup({
+  entry,
+  active,
+  currentPath,
+}: {
+  entry: GroupEntry;
+  active: boolean;
+  currentPath: string;
+}) {
   return (
-    <div className="relative group">
-      <button
-        type="button"
-        aria-haspopup="menu"
-        className={`-mb-px inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-[13px] transition-colors ${
-          active
-            ? "border-fg text-fg"
-            : "border-transparent text-fg-muted hover:text-fg group-hover:text-fg group-focus-within:text-fg"
+    <details className="group/det mx-2" open={active}>
+      <summary
+        className={`flex cursor-pointer list-none items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${
+          active ? "text-fg" : "text-fg-muted hover:bg-surface hover:text-fg"
         }`}
       >
-        {entry.label}
-        {entry.pill && <PillView pill={entry.pill} />}
-        <svg width="9" height="9" viewBox="0 0 16 16" fill="currentColor" className="text-fg-dim">
-          <path d="M4.427 7.427l3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z" />
-        </svg>
-      </button>
-      {/* invisible bridge so cursor can travel from trigger into panel without losing hover */}
-      <div className="pointer-events-none absolute left-0 right-0 top-full hidden h-2 group-hover:block group-focus-within:block" />
-      <div
-        className={`absolute left-0 top-[calc(100%+8px)] z-40 hidden ${panelWidth} group-hover:block group-focus-within:block`}
-      >
-        <Panel entry={entry} />
-      </div>
-    </div>
-  );
-}
-
-function Panel({ entry }: { entry: GroupEntry }) {
-  const grid = entry.columns === 2 ? "grid-cols-2" : "grid-cols-1";
-  return (
-    <div className="overflow-hidden rounded-xl border border-line-strong bg-surface shadow-[0_24px_48px_-12px_rgba(0,0,0,0.6)]">
-      <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-        <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-fg-dim">
-          {entry.eyebrow}
+        <span className="flex items-center gap-2">
+          <NavGlyph id={entry.id} />
+          <span className="font-medium">{entry.label}</span>
         </span>
-        {entry.pill && <PillView pill={entry.pill} />}
-      </div>
-      <div className={`grid gap-px bg-line ${grid}`}>
-        {entry.items.map((item) => (
-          <PanelLink key={item.to} item={item} />
-        ))}
-      </div>
-    </div>
+        <span className="flex items-center gap-1.5">
+          {entry.pill && <PillView pill={entry.pill} />}
+          <svg
+            width="9"
+            height="9"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            className="text-fg-dim transition-transform group-open/det:rotate-90"
+          >
+            <path d="M6.427 4.427l3.396 3.396a.25.25 0 0 1 0 .354l-3.396 3.396A.25.25 0 0 1 6 11.396V4.604a.25.25 0 0 1 .427-.177Z" />
+          </svg>
+        </span>
+      </summary>
+      <ul className="mt-0.5 mb-1 ml-4 flex flex-col gap-px border-l border-line/70 pl-1">
+        {entry.items.map((item) => {
+          const isCurrent = currentPath === item.to;
+          return (
+            <li key={item.to}>
+              <Link
+                to={item.to as LinkProps["to"]}
+                className={`flex items-center justify-between gap-2 rounded-md px-2.5 py-1 text-[12.5px] transition-colors ${
+                  isCurrent
+                    ? "bg-surface text-fg"
+                    : "text-fg-muted hover:bg-surface hover:text-fg"
+                }`}
+                title={item.desc}
+              >
+                <span className="truncate">{item.label}</span>
+                {item.pill && <PillView pill={item.pill} />}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
   );
 }
 
-function PanelLink({ item }: { item: DropdownItem }) {
+function NavGlyph({ id }: { id: NavId }) {
+  const path = GLYPHS[id];
   return (
-    <Link
-      to={item.to as LinkProps["to"]}
-      className="group/link flex flex-col gap-0.5 bg-surface px-3.5 py-2.5 hover:bg-surface-2 focus:bg-surface-2 focus:outline-none"
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="shrink-0 text-fg-dim"
+      aria-hidden
     >
-      <span className="flex items-center gap-2">
-        <span className="text-[13px] font-medium text-fg">{item.label}</span>
-        {item.pill && <PillView pill={item.pill} />}
-      </span>
-      <span className="text-[11px] leading-snug text-fg-muted">{item.desc}</span>
-    </Link>
+      {path}
+    </svg>
   );
 }
+
+const GLYPHS: Record<NavId, React.ReactNode> = {
+  overview: <path d="M2 8l6-5 6 5M3.5 7.5V13h9V7.5" />,
+  inbox: (
+    <>
+      <path d="M2 9h3l1 2h4l1-2h3" />
+      <path d="M2 9l1.5-5h9L14 9v4H2z" />
+    </>
+  ),
+  apis: (
+    <>
+      <rect x="2" y="3" width="12" height="10" rx="1.5" />
+      <path d="M2 6h12M5 9h2M5 11h4" />
+    </>
+  ),
+  gateway: (
+    <>
+      <path d="M2 4h12M2 8h12M2 12h12" />
+      <circle cx="5" cy="4" r="0.8" fill="currentColor" />
+      <circle cx="10" cy="8" r="0.8" fill="currentColor" />
+      <circle cx="6" cy="12" r="0.8" fill="currentColor" />
+    </>
+  ),
+  deploys: (
+    <>
+      <path d="M3 13l5-9 5 9z" />
+      <path d="M5.5 11h5" />
+    </>
+  ),
+  storage: (
+    <>
+      <ellipse cx="8" cy="4" rx="5" ry="1.5" />
+      <path d="M3 4v8c0 .8 2.2 1.5 5 1.5s5-.7 5-1.5V4" />
+      <path d="M3 8c0 .8 2.2 1.5 5 1.5s5-.7 5-1.5" />
+    </>
+  ),
+  events: (
+    <>
+      <circle cx="4" cy="4" r="1.5" />
+      <circle cx="12" cy="8" r="1.5" />
+      <circle cx="4" cy="12" r="1.5" />
+      <path d="M5.3 4.7l5.4 2.6M5.3 11.3l5.4-2.6" />
+    </>
+  ),
+  comms: (
+    <>
+      <rect x="2" y="4" width="12" height="8" rx="1.5" />
+      <path d="M2 5l6 4 6-4" />
+    </>
+  ),
+  media: (
+    <>
+      <rect x="2" y="3" width="12" height="10" rx="1.5" />
+      <path d="M6 6.5l4 1.5-4 1.5z" fill="currentColor" />
+    </>
+  ),
+  observability: (
+    <>
+      <path d="M2 12l3-4 3 2 3-5 3 4" />
+      <circle cx="5" cy="8" r="0.8" fill="currentColor" />
+      <circle cx="11" cy="5" r="0.8" fill="currentColor" />
+    </>
+  ),
+  alerts: (
+    <>
+      <path d="M3 11.5h10L11 4.5a3 3 0 0 0-6 0z" />
+      <path d="M7 13.5h2" />
+    </>
+  ),
+  webhooks: (
+    <>
+      <circle cx="4" cy="6" r="1.5" />
+      <circle cx="12" cy="6" r="1.5" />
+      <circle cx="8" cy="12" r="1.5" />
+      <path d="M5.2 7l2.4 4M10.8 7l-2.4 4" />
+    </>
+  ),
+  ai: (
+    <>
+      <circle cx="8" cy="8" r="3" />
+      <path d="M8 2v2M8 12v2M2 8h2M12 8h2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M3.5 12.5l1.4-1.4M11.1 4.9l1.4-1.4" />
+    </>
+  ),
+  network: (
+    <>
+      <circle cx="8" cy="8" r="6" />
+      <path d="M2 8h12M8 2c2 1.5 3 3.5 3 6s-1 4.5-3 6c-2-1.5-3-3.5-3-6s1-4.5 3-6z" />
+    </>
+  ),
+  audit: (
+    <>
+      <path d="M3 2h7l3 3v9H3z" />
+      <path d="M10 2v3h3M5 8h6M5 10h6M5 12h4" />
+    </>
+  ),
+  customers: (
+    <>
+      <circle cx="6" cy="6" r="2.2" />
+      <path d="M2 13c0-2.2 1.8-4 4-4s4 1.8 4 4" />
+      <circle cx="11.5" cy="6.5" r="1.6" />
+      <path d="M9.5 13c0-1.8 1.4-3 3-3s2.5 1 2.5 2.5" />
+    </>
+  ),
+  settings: (
+    <>
+      <circle cx="8" cy="8" r="2" />
+      <path d="M8 2v1.5M8 12.5V14M2 8h1.5M12.5 8H14M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M3.5 12.5l1.1-1.1M11.4 4.6l1.1-1.1" />
+    </>
+  ),
+  more: (
+    <>
+      <circle cx="4" cy="8" r="1" fill="currentColor" />
+      <circle cx="8" cy="8" r="1" fill="currentColor" />
+      <circle cx="12" cy="8" r="1" fill="currentColor" />
+    </>
+  ),
+};
 
 function PillView({ pill }: { pill: Pill }) {
   if (pill.kind === "live") {

@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
-import { AppNav, type NavId } from "~/components/AppNav";
+import { AppNav, AppSidebar, type NavId } from "~/components/AppNav";
 
 export const Route = createFileRoute("/app")({
   component: AppLayout,
@@ -10,10 +10,15 @@ function AppLayout() {
   const active = resolveActive(path);
   return (
     <>
-      <AppNav active={active} />
-      <main className="relative z-10 mx-auto max-w-[1320px] px-7 pt-6 pb-24">
-        <Outlet />
-      </main>
+      <AppNav />
+      <div className="flex">
+        <AppSidebar active={active} currentPath={path} />
+        <main className="relative z-10 min-w-0 flex-1 px-7 pt-6 pb-24">
+          <div className="mx-auto max-w-[1240px]">
+            <Outlet />
+          </div>
+        </main>
+      </div>
     </>
   );
 }
