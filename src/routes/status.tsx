@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { UnkeyLogo } from "~/components/UnkeyLogo";
-import { ThemeToggle } from "~/components/ThemeToggle";
+import { StatusHeader } from "~/components/StatusHeader";
 
 export const Route = createFileRoute("/status")({
   component: StatusPage,
@@ -9,7 +9,7 @@ export const Route = createFileRoute("/status")({
 function StatusPage() {
   return (
     <div className="min-h-screen">
-      <Header />
+      <StatusHeader active="status" />
       <main className="mx-auto max-w-[960px] px-6 pb-32">
         <Hero />
         <ActiveIncidents />
@@ -21,37 +21,6 @@ function StatusPage() {
       </main>
       <Footer />
     </div>
-  );
-}
-
-/* =========================================================================
-   HEADER — minimal public-facing
-   ========================================================================= */
-
-function Header() {
-  return (
-    <header className="border-b border-line bg-canvas/75 backdrop-blur-md sticky top-0 z-30">
-      <div className="mx-auto flex h-14 max-w-[960px] items-center justify-between px-6">
-        <div className="flex items-center gap-3">
-          <Link to="/" aria-label="unkey" className="flex h-[20px] items-center text-fg shrink-0">
-            <UnkeyLogo />
-          </Link>
-          <span className="text-fg-dim">/</span>
-          <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-fg-muted">
-            status
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <button className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-surface px-3 py-1.5 text-[12px] font-medium text-fg hover:bg-surface-2">
-            <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor">
-              <path d="M1.75 3a.75.75 0 0 0-.75.75v8.5c0 .414.336.75.75.75h12.5a.75.75 0 0 0 .75-.75v-8.5A.75.75 0 0 0 14.25 3H1.75ZM2.5 4.5h11v.41l-5.5 3.4-5.5-3.4V4.5Zm0 1.96 5.05 3.12a.75.75 0 0 0 .9 0l5.05-3.12V11.5h-11V6.46Z" />
-            </svg>
-            Subscribe to updates
-          </button>
-          <ThemeToggle />
-        </div>
-      </div>
-    </header>
   );
 }
 
@@ -106,18 +75,23 @@ function ActiveIncidents() {
         Active
       </h2>
       <div className="overflow-hidden rounded-xl border border-amber/30 bg-amber/[0.04]">
-        <div className="flex items-center gap-3 border-b border-amber/20 bg-amber/[0.06] px-5 py-3.5">
-          <span className="size-2 rounded-full bg-amber" />
-          <span className="font-mono text-[11px] uppercase tracking-wider text-amber">
-            scheduled maintenance
-          </span>
-          <span className="font-mono text-[11px] text-fg-muted">
-            ap-south-1 · network upgrades
-          </span>
-          <span className="ml-auto font-mono text-[11px] text-fg-dim">
-            started 09:30 UTC · expected ~2h
-          </span>
-        </div>
+        <Link
+          to="/status/incident"
+          className="block transition-colors hover:bg-amber/[0.07]"
+        >
+          <div className="flex items-center gap-3 border-b border-amber/20 bg-amber/[0.06] px-5 py-3.5">
+            <span className="size-2 rounded-full bg-amber" />
+            <span className="font-mono text-[11px] uppercase tracking-wider text-amber">
+              scheduled maintenance
+            </span>
+            <span className="font-mono text-[11px] text-fg-muted">
+              ap-south-1 · network upgrades
+            </span>
+            <span className="ml-auto font-mono text-[11px] text-fg-dim">
+              started 09:30 UTC · expected ~2h
+            </span>
+          </div>
+        </Link>
         <div className="px-5 py-4">
           <h3 className="text-[15px] font-medium leading-snug">
             Scheduled network upgrades — ap-south-1 (bom1)
@@ -630,9 +604,9 @@ function Incidents() {
         <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-fg-muted">
           Recent incidents · 30 days
         </h2>
-        <a href="#" className="text-[11px] text-fg-muted hover:text-fg">
+        <Link to="/status/history" className="text-[11px] text-fg-muted hover:text-fg">
           History →
-        </a>
+        </Link>
       </div>
       <div className="space-y-4">
         {INCIDENTS.map((inc, i) => (
@@ -658,7 +632,11 @@ function IncidentCard({ inc }: { inc: Incident }) {
             <span className="text-fg-dim">·</span>
             <span className="font-mono text-[11px] text-fg-dim">{inc.date}</span>
           </div>
-          <h3 className="mt-1 truncate text-[14px] font-medium">{inc.title}</h3>
+          <h3 className="mt-1 truncate text-[14px] font-medium">
+            <Link to="/status/incident" className="hover:underline">
+              {inc.title}
+            </Link>
+          </h3>
         </div>
         <div className="hidden shrink-0 text-right sm:block">
           <div className="font-mono text-[10px] uppercase tracking-wider text-fg-dim">
@@ -716,15 +694,15 @@ function IncidentCard({ inc }: { inc: Incident }) {
         </div>
         {inc.postmortem && (
           <div className="mt-4 border-t border-line pt-3">
-            <a
-              href="#"
+            <Link
+              to="/status/incident"
               className="inline-flex items-center gap-1.5 text-[12px] text-cyan hover:underline"
             >
               Read post-mortem
               <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
                 <path d="M8.78 4.22a.75.75 0 0 1 0 1.06l-2.47 2.47h6.94a.75.75 0 0 1 0 1.5H6.31l2.47 2.47a.75.75 0 1 1-1.06 1.06l-3.75-3.75a.75.75 0 0 1 0-1.06l3.75-3.75a.75.75 0 0 1 1.06 0Z" />
               </svg>
-            </a>
+            </Link>
           </div>
         )}
       </div>
@@ -928,7 +906,6 @@ function Footer() {
           <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-fg-muted">
             <a href="#" className="hover:text-fg">Docs</a>
             <a href="#" className="hover:text-fg">API reference</a>
-            <Link to="/app" className="hover:text-fg">Dashboard</Link>
             <a href="#" className="hover:text-fg">Blog</a>
             <a href="#" className="hover:text-fg">X / Twitter</a>
             <a href="#" className="hover:text-fg">GitHub</a>

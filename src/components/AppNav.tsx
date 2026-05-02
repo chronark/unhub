@@ -108,6 +108,8 @@ const NAV: ReadonlyArray<NavEntry> = [
       { label: "Cron", to: "/app/cron", desc: "Scheduled jobs" },
       { label: "Queues", to: "/app/queues", desc: "Background queues" },
       { label: "Workflows", to: "/app/workflows", desc: "Durable multi-step workflows" },
+      { label: "API contracts", to: "/app/contracts", desc: "OpenAPI diff per deployment" },
+      { label: "Shadow traffic", to: "/app/shadow", desc: "Mirror live traffic to candidate" },
     ],
   },
   {
