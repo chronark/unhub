@@ -6,12 +6,19 @@ export const Route = createRootRoute({ component: RootComp });
 
 function RootComp() {
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const isApp = path.startsWith("/app");
-  const isStatus = path === "/status" || path.startsWith("/status/");
+  // Routes that own their full-page shell (no marketing nav/footer wrapper).
+  // Includes the internal app, the status page, and the public trust + customer
+  // portal surfaces — each renders its own minimal public header.
+  const ownsShell =
+    path.startsWith("/app") ||
+    path === "/status" ||
+    path.startsWith("/status/") ||
+    path === "/trust" ||
+    path.startsWith("/trust/") ||
+    path === "/customer" ||
+    path.startsWith("/customer/");
 
-  if (isApp || isStatus) {
-    // /app/* routes own their shell via the app.tsx layout (AppNav).
-    // /status owns its shell via a custom minimal public header in the route.
+  if (ownsShell) {
     return <Outlet />;
   }
 

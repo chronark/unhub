@@ -137,9 +137,11 @@ const NAV: ReadonlyArray<NavEntry> = [
     columns: 2,
     items: [
       { label: "Logs", to: "/app/logs", desc: "Live log tail across services", pill: { kind: "live" } },
+      { label: "Pulse", to: "/app/pulse", desc: "Live workspace firehose", pill: { kind: "live" } },
       { label: "Metrics", to: "/app/metrics", desc: "Time-series metrics and panels" },
       { label: "Dashboards", to: "/app/dashboards", desc: "Saved dashboard library" },
       { label: "Dashboard detail", to: "/app/dashboard", desc: "Open a single dashboard" },
+      { label: "Notebooks", to: "/app/notebooks", desc: "Investigation notebooks" },
       { label: "Traces", to: "/app/traces", desc: "Distributed traces and spans" },
       { label: "Profiler", to: "/app/profiler", desc: "Continuous profiling" },
       { label: "Errors", to: "/app/errors", desc: "Error groups and stack traces" },
@@ -192,6 +194,7 @@ const NAV: ReadonlyArray<NavEntry> = [
       { label: "Prompts", to: "/app/prompts", desc: "Versioned prompt library" },
       { label: "Assistant", to: "/app/assistant", desc: "Workspace AI assistant" },
       { label: "Advisor", to: "/app/advisor", desc: "Cost and reliability advisor" },
+      { label: "Agents", to: "/app/agents", desc: "Autonomous AI working in your workspace" },
     ],
   },
   {
@@ -220,6 +223,7 @@ const NAV: ReadonlyArray<NavEntry> = [
       { label: "Audit log", to: "/app/audit", desc: "Every action across the workspace" },
       { label: "Compliance", to: "/app/compliance", desc: "SOC 2, HIPAA, ISO controls" },
       { label: "Sessions", to: "/app/sessions", desc: "Active member sessions" },
+      { label: "Threats", to: "/app/threats", desc: "Global attack atlas and CVEs" },
     ],
   },
   {
@@ -267,6 +271,8 @@ const NAV: ReadonlyArray<NavEntry> = [
     eyebrow: "Utilities & explorations",
     columns: 2,
     items: [
+      { label: "Marketplace", to: "/app/marketplace", desc: "Integrations and plugins" },
+      { label: "Mobile", to: "/app/mobile", desc: "iOS/Android companion" },
       { label: "Timewarp", to: "/app/timewarp", desc: "Scrub the workspace through time" },
       { label: "Globe", to: "/app/globe", desc: "Live request globe" },
       { label: "Command", to: "/app/command", desc: "Workspace command surface" },
@@ -274,7 +280,7 @@ const NAV: ReadonlyArray<NavEntry> = [
       { label: "Changelog", to: "/app/changelog", desc: "What shipped this week" },
       { label: "Onboarding", to: "/app/onboarding", desc: "Re-run setup checklist" },
       { label: "Member", to: "/app/member", desc: "Personal member profile" },
-      { label: "Status", to: "/app/status", desc: "Platform status overview" },
+      { label: "Public status page", to: "/status", desc: "Customer-facing status.unkey.com" },
     ],
   },
 ];

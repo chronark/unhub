@@ -67,6 +67,7 @@ function resolveActive(path: string): NavId {
     path.startsWith("/app/logs") ||
     path.startsWith("/app/metrics") ||
     path.startsWith("/app/dashboard") ||
+    path.startsWith("/app/notebooks") ||
     path.startsWith("/app/traces") ||
     path.startsWith("/app/profiler") ||
     path.startsWith("/app/errors") ||
@@ -97,6 +98,7 @@ function resolveActive(path: string): NavId {
 
   if (
     path.startsWith("/app/ai") ||
+    path.startsWith("/app/agents") ||
     path.startsWith("/app/prompts") ||
     path.startsWith("/app/assistant") ||
     path.startsWith("/app/advisor")
@@ -119,7 +121,8 @@ function resolveActive(path: string): NavId {
   if (
     path.startsWith("/app/audit") ||
     path.startsWith("/app/compliance") ||
-    path.startsWith("/app/sessions")
+    path.startsWith("/app/sessions") ||
+    path.startsWith("/app/threats")
   ) {
     return "audit";
   }
