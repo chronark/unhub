@@ -9,6 +9,9 @@ export type NavId =
   | "gateway"
   | "deploys"
   | "storage"
+  | "events"
+  | "comms"
+  | "media"
   | "observability"
   | "alerts"
   | "webhooks"
@@ -72,6 +75,9 @@ const NAV: ReadonlyArray<NavEntry> = [
       { label: "Identities", to: "/app/identity", desc: "Customers and machines holding keys", pill: { kind: "count", value: "8.2k" } },
       { label: "Endpoints", to: "/app/endpoint", desc: "Routes protected by these APIs" },
       { label: "Playground", to: "/app/playground", desc: "Try a verify call against your APIs" },
+      { label: "SDKs", to: "/app/sdks", desc: "Track customer SDK adoption and version drift" },
+      { label: "Contracts", to: "/app/contracts", desc: "OpenAPI diff per deployment" },
+      { label: "Schemas", to: "/app/schemas", desc: "Schema registry for events and APIs" },
     ],
   },
   {
@@ -80,10 +86,13 @@ const NAV: ReadonlyArray<NavEntry> = [
     label: "Gateway",
     eyebrow: "Gateway",
     pill: { kind: "live" },
-    columns: 1,
     items: [
       { label: "Gateways", to: "/app/gateway", desc: "Managed edge gateways across regions", pill: { kind: "live" } },
       { label: "Replay", to: "/app/replay", desc: "Replay traffic against a new revision" },
+      { label: "Bot management", to: "/app/bots", desc: "Real-time bot classification" },
+      { label: "Captcha", to: "/app/captcha", desc: "Turnstile challenges" },
+      { label: "Waiting rooms", to: "/app/waiting-rooms", desc: "Virtual queues for traffic surges" },
+      { label: "Shadow traffic", to: "/app/shadow", desc: "Mirror live traffic to candidate" },
     ],
   },
   {
@@ -108,8 +117,11 @@ const NAV: ReadonlyArray<NavEntry> = [
       { label: "Cron", to: "/app/cron", desc: "Scheduled jobs" },
       { label: "Queues", to: "/app/queues", desc: "Background queues" },
       { label: "Workflows", to: "/app/workflows", desc: "Durable multi-step workflows" },
-      { label: "API contracts", to: "/app/contracts", desc: "OpenAPI diff per deployment" },
-      { label: "Shadow traffic", to: "/app/shadow", desc: "Mirror live traffic to candidate" },
+      { label: "Instances", to: "/app/instances", desc: "Live fleet view with traffic flow" },
+      { label: "Clusters", to: "/app/clusters", desc: "Kubernetes / ECS clusters" },
+      { label: "Service mesh", to: "/app/mesh", desc: "mTLS, traffic shaping, sidecars" },
+      { label: "Sites", to: "/app/sites", desc: "Static and Jamstack hosting" },
+      { label: "Infrastructure-as-Code", to: "/app/iac", desc: "Terraform/Pulumi plans and drift" },
     ],
   },
   {
@@ -126,6 +138,46 @@ const NAV: ReadonlyArray<NavEntry> = [
       { label: "Vectors", to: "/app/vectors", desc: "Vector indexes and embeddings" },
       { label: "Datasets", to: "/app/datasets", desc: "Analytical datasets and tables" },
       { label: "SQL", to: "/app/sql", desc: "Run queries against your data" },
+      { label: "Object storage", to: "/app/buckets", desc: "S3/R2-style buckets" },
+      { label: "Backups", to: "/app/backups", desc: "Snapshots, PITR, retention" },
+      { label: "Search", to: "/app/search-index", desc: "Managed full-text search" },
+    ],
+  },
+  {
+    kind: "group",
+    id: "events",
+    label: "Events",
+    eyebrow: "Event-driven",
+    columns: 1,
+    items: [
+      { label: "Event bus", to: "/app/events", desc: "Pub/sub topics with fanout routing" },
+      { label: "Streams", to: "/app/streams", desc: "Ordered, partitioned, replayable streams" },
+      { label: "Realtime", to: "/app/realtime", desc: "WebSocket channels for live UIs" },
+      { label: "Schemas", to: "/app/schemas", desc: "Schema registry and compatibility checks" },
+    ],
+  },
+  {
+    kind: "group",
+    id: "comms",
+    label: "Comms",
+    eyebrow: "Communications",
+    columns: 1,
+    items: [
+      { label: "Email", to: "/app/email", desc: "Transactional email" },
+      { label: "SMS & voice", to: "/app/sms", desc: "Phone delivery and OTP" },
+      { label: "Push", to: "/app/push", desc: "APNs, FCM, Web Push" },
+    ],
+  },
+  {
+    kind: "group",
+    id: "media",
+    label: "Media",
+    eyebrow: "Media services",
+    columns: 1,
+    items: [
+      { label: "Images", to: "/app/images", desc: "Image optimization and transforms" },
+      { label: "Video", to: "/app/video", desc: "Video streaming and live ingest" },
+      { label: "Browser rendering", to: "/app/browser", desc: "Headless Chrome at the edge" },
     ],
   },
   {
@@ -150,6 +202,9 @@ const NAV: ReadonlyArray<NavEntry> = [
       { label: "Synthetics", to: "/app/synthetics", desc: "Synthetic checks from edge" },
       { label: "Topology", to: "/app/topology", desc: "Live service dependency graph" },
       { label: "Timeline", to: "/app/timeline", desc: "Unified incident timeline" },
+      { label: "Web Vitals", to: "/app/web-vitals", desc: "Real-User Monitoring and Core Web Vitals" },
+      { label: "Resource explorer", to: "/app/explorer", desc: "Search every resource workspace-wide" },
+      { label: "Tags", to: "/app/tags", desc: "Resource tagging and cost-attribution" },
     ],
   },
   {
@@ -170,6 +225,7 @@ const NAV: ReadonlyArray<NavEntry> = [
       { label: "Postmortems", to: "/app/postmortem", desc: "Postmortem write-ups" },
       { label: "Status pages", to: "/app/statuspages", desc: "Public and private status pages" },
       { label: "Chaos", to: "/app/chaos", desc: "Failure injection experiments" },
+      { label: "Maintenance windows", to: "/app/maintenance", desc: "Scheduled maintenance" },
     ],
   },
   {
@@ -211,6 +267,12 @@ const NAV: ReadonlyArray<NavEntry> = [
       { label: "SSH", to: "/app/ssh", desc: "SSH keys and bastion access" },
       { label: "Flags", to: "/app/flags", desc: "Feature flags" },
       { label: "Experiments", to: "/app/experiments", desc: "A/B tests and rollouts" },
+      { label: "Load balancers", to: "/app/load-balancers", desc: "Health-checked geo-routing" },
+      { label: "Health checks", to: "/app/healthchecks", desc: "Deep health monitoring" },
+      { label: "Tunnels", to: "/app/tunnels", desc: "Zero-trust ingress for private resources" },
+      { label: "Access", to: "/app/access", desc: "Identity-aware proxy and JIT access" },
+      { label: "Regions", to: "/app/regions", desc: "Multi-region replication topology" },
+      { label: "KMS", to: "/app/kms", desc: "Key management and HSM" },
     ],
   },
   {
@@ -237,6 +299,9 @@ const NAV: ReadonlyArray<NavEntry> = [
       { label: "Tickets", to: "/app/tickets", desc: "Support tickets and SLAs" },
       { label: "Cost", to: "/app/cost", desc: "Per-customer cost attribution" },
       { label: "Capacity", to: "/app/capacity", desc: "Capacity and forecast" },
+      { label: "Monetize", to: "/app/monetize", desc: "Plans, paywall, metering, MRR" },
+      { label: "Cost calculator", to: "/app/calculator", desc: "Estimate cost before deploying" },
+      { label: "Carbon footprint", to: "/app/carbon", desc: "Emissions and net-zero progress" },
     ],
   },
   {
@@ -261,6 +326,7 @@ const NAV: ReadonlyArray<NavEntry> = [
       { label: "Usage", to: "/app/settings/usage", desc: "Current period usage" },
       { label: "Budgets", to: "/app/settings/budgets", desc: "Spend caps and alerts" },
       { label: "Quotas", to: "/app/settings/quotas", desc: "Per-resource quotas" },
+      { label: "Platform quotas", to: "/app/quotas-org", desc: "Org-wide platform limits" },
       { label: "Danger zone", to: "/app/settings/danger", desc: "Destructive workspace actions" },
     ],
   },

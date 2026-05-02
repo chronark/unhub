@@ -27,12 +27,23 @@ function resolveActive(path: string): NavId {
     path.startsWith("/app/key") ||
     path.startsWith("/app/identity") ||
     path.startsWith("/app/endpoint") ||
-    path.startsWith("/app/playground")
+    path.startsWith("/app/playground") ||
+    path.startsWith("/app/sdks") ||
+    path.startsWith("/app/contracts")
   ) {
     return "apis";
   }
 
-  if (path.startsWith("/app/gateway") || path.startsWith("/app/replay")) return "gateway";
+  if (
+    path.startsWith("/app/gateway") ||
+    path.startsWith("/app/replay") ||
+    path.startsWith("/app/bots") ||
+    path.startsWith("/app/captcha") ||
+    path.startsWith("/app/waiting-rooms") ||
+    path.startsWith("/app/shadow")
+  ) {
+    return "gateway";
+  }
 
   if (
     path.startsWith("/app/deploy") ||
@@ -47,7 +58,12 @@ function resolveActive(path: string): NavId {
     path.startsWith("/app/workers") ||
     path.startsWith("/app/cron") ||
     path.startsWith("/app/queues") ||
-    path.startsWith("/app/workflows")
+    path.startsWith("/app/workflows") ||
+    path.startsWith("/app/instances") ||
+    path.startsWith("/app/clusters") ||
+    path.startsWith("/app/mesh") ||
+    path.startsWith("/app/sites") ||
+    path.startsWith("/app/iac")
   ) {
     return "deploys";
   }
@@ -58,9 +74,37 @@ function resolveActive(path: string): NavId {
     path.startsWith("/app/edge-config") ||
     path.startsWith("/app/vectors") ||
     path.startsWith("/app/datasets") ||
-    path.startsWith("/app/sql")
+    path.startsWith("/app/sql") ||
+    path.startsWith("/app/buckets") ||
+    path.startsWith("/app/backups") ||
+    path.startsWith("/app/search-index")
   ) {
     return "storage";
+  }
+
+  if (
+    path.startsWith("/app/events") ||
+    path.startsWith("/app/streams") ||
+    path.startsWith("/app/realtime") ||
+    path.startsWith("/app/schemas")
+  ) {
+    return "events";
+  }
+
+  if (
+    path.startsWith("/app/email") ||
+    path.startsWith("/app/sms") ||
+    path.startsWith("/app/push")
+  ) {
+    return "comms";
+  }
+
+  if (
+    path.startsWith("/app/images") ||
+    path.startsWith("/app/video") ||
+    path.startsWith("/app/browser")
+  ) {
+    return "media";
   }
 
   if (
@@ -75,7 +119,11 @@ function resolveActive(path: string): NavId {
     path.startsWith("/app/slos") ||
     path.startsWith("/app/synthetics") ||
     path.startsWith("/app/topology") ||
-    path.startsWith("/app/timeline")
+    path.startsWith("/app/timeline") ||
+    path.startsWith("/app/pulse") ||
+    path.startsWith("/app/web-vitals") ||
+    path.startsWith("/app/explorer") ||
+    path.startsWith("/app/tags")
   ) {
     return "observability";
   }
@@ -89,7 +137,8 @@ function resolveActive(path: string): NavId {
     path.startsWith("/app/runbooks") ||
     path.startsWith("/app/postmortem") ||
     path.startsWith("/app/statuspages") ||
-    path.startsWith("/app/chaos")
+    path.startsWith("/app/chaos") ||
+    path.startsWith("/app/maintenance")
   ) {
     return "alerts";
   }
@@ -113,7 +162,13 @@ function resolveActive(path: string): NavId {
     path.startsWith("/app/secrets") ||
     path.startsWith("/app/ssh") ||
     path.startsWith("/app/flags") ||
-    path.startsWith("/app/experiments")
+    path.startsWith("/app/experiments") ||
+    path.startsWith("/app/load-balancers") ||
+    path.startsWith("/app/healthchecks") ||
+    path.startsWith("/app/tunnels") ||
+    path.startsWith("/app/access") ||
+    path.startsWith("/app/regions") ||
+    path.startsWith("/app/kms")
   ) {
     return "network";
   }
@@ -131,12 +186,15 @@ function resolveActive(path: string): NavId {
     path.startsWith("/app/customer") ||
     path.startsWith("/app/tickets") ||
     path.startsWith("/app/cost") ||
-    path.startsWith("/app/capacity")
+    path.startsWith("/app/capacity") ||
+    path.startsWith("/app/monetize") ||
+    path.startsWith("/app/calculator") ||
+    path.startsWith("/app/carbon")
   ) {
     return "customers";
   }
 
-  if (path.startsWith("/app/settings")) return "settings";
+  if (path.startsWith("/app/settings") || path.startsWith("/app/quotas-org")) return "settings";
 
   return "more";
 }
