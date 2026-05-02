@@ -281,6 +281,8 @@ const NAV: ReadonlyArray<NavEntry> = [
       { label: "Onboarding", to: "/app/onboarding", desc: "Re-run setup checklist" },
       { label: "Member", to: "/app/member", desc: "Personal member profile" },
       { label: "Public status page", to: "/status", desc: "Customer-facing status.unkey.com" },
+      { label: "Public trust center", to: "/trust", desc: "trust.unkey.com — SOC2, ISO, GDPR" },
+      { label: "Customer portal preview", to: "/customer", desc: "What end-customers see in their portal" },
     ],
   },
 ];
