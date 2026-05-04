@@ -11,6 +11,7 @@ function RootComp() {
   // portal surfaces — each renders its own minimal public header.
   const ownsShell =
     path.startsWith("/app") ||
+    path.startsWith("/v2") ||
     path === "/status" ||
     path.startsWith("/status/") ||
     path === "/trust" ||

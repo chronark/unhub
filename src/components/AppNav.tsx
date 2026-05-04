@@ -388,10 +388,30 @@ export function AppNav() {
   );
 }
 
-export function AppSidebar({ active, currentPath }: { active: NavId; currentPath: string }) {
+function rewrite(to: string, basePath: "/app" | "/v2"): string {
+  if (basePath === "/app") return to;
+  if (to === "/app") return "/v2";
+  if (to.startsWith("/app/")) return "/v2/" + to.slice(5);
+  return to;
+}
+
+export function AppSidebar({
+  active,
+  currentPath,
+  basePath = "/app",
+}: {
+  active: NavId;
+  currentPath: string;
+  basePath?: "/app" | "/v2";
+}) {
   return (
     <aside className="sticky top-14 z-20 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 overflow-y-auto border-r border-line bg-canvas/60 backdrop-blur-sm md:block">
       <nav className="flex flex-col gap-px py-3">
+        {basePath === "/v2" && (
+          <div className="mx-3 mb-2 rounded-md border border-purple/30 bg-purple/10 px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-wider text-purple">
+            v2 preview
+          </div>
+        )}
         {NAV.map((entry) =>
           entry.kind === "link" ? (
             <SidebarLink
@@ -399,6 +419,7 @@ export function AppSidebar({ active, currentPath }: { active: NavId; currentPath
               entry={entry}
               active={entry.id === active}
               currentPath={currentPath}
+              basePath={basePath}
             />
           ) : (
             <SidebarGroup
@@ -406,6 +427,7 @@ export function AppSidebar({ active, currentPath }: { active: NavId; currentPath
               entry={entry}
               active={entry.id === active}
               currentPath={currentPath}
+              basePath={basePath}
             />
           ),
         )}
@@ -418,15 +440,18 @@ function SidebarLink({
   entry,
   active,
   currentPath,
+  basePath,
 }: {
   entry: SimpleEntry;
   active: boolean;
   currentPath: string;
+  basePath: "/app" | "/v2";
 }) {
-  const isCurrent = currentPath === entry.to;
+  const to = rewrite(entry.to, basePath);
+  const isCurrent = currentPath === to;
   return (
     <Link
-      to={entry.to as LinkProps["to"]}
+      to={to as LinkProps["to"]}
       className={`mx-2 flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${
         isCurrent
           ? "bg-surface text-fg"
@@ -448,10 +473,12 @@ function SidebarGroup({
   entry,
   active,
   currentPath,
+  basePath,
 }: {
   entry: GroupEntry;
   active: boolean;
   currentPath: string;
+  basePath: "/app" | "/v2";
 }) {
   return (
     <details className="group/det mx-2" open={active}>
@@ -479,11 +506,12 @@ function SidebarGroup({
       </summary>
       <ul className="mt-0.5 mb-1 ml-4 flex flex-col gap-px border-l border-line/70 pl-1">
         {entry.items.map((item) => {
-          const isCurrent = currentPath === item.to;
+          const to = rewrite(item.to, basePath);
+          const isCurrent = currentPath === to;
           return (
-            <li key={item.to}>
+            <li key={to}>
               <Link
-                to={item.to as LinkProps["to"]}
+                to={to as LinkProps["to"]}
                 className={`flex items-center justify-between gap-2 rounded-md px-2.5 py-1 text-[12.5px] transition-colors ${
                   isCurrent
                     ? "bg-surface text-fg"
