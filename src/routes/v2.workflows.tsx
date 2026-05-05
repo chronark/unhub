@@ -14,18 +14,16 @@ const AV = {
 
 function WorkflowsPage() {
   return (
-    <>
+    <div className="space-y-14 pb-20">
       <Header />
-      <KpiStrip />
+      <Insight />
+      <Stats />
       <WorkflowsTable />
       <Canvas />
       <RecentRuns />
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1fr]">
-        <TriggerLibrary />
-        <NodeLibrary />
-      </div>
+      <Library />
       <Templates />
-    </>
+    </div>
   );
 }
 
@@ -35,84 +33,96 @@ function WorkflowsPage() {
 
 function Header() {
   return (
-    <section className="mb-5 flex items-end justify-between border-b border-line pb-5">
-      <div>
-        <div className="mb-1.5 flex items-center gap-2 text-xs text-fg-muted">
-          <Link to="/v2">Workspace</Link>
-          <span className="text-fg-dim">/</span>
-          <span className="text-fg">Workflows</span>
-        </div>
-        <h1 className="text-[28px] font-semibold leading-[1.1] tracking-tighter">Workflows</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-fg-muted">
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green opacity-60" />
-            <span className="relative inline-flex size-2 rounded-full bg-green" />
-          </span>
-          <span className="font-mono">
-            <strong className="text-fg mono-num">12</strong>
-            <span className="text-fg-dim"> workflows</span>
-            <span className="ml-3 text-fg-dim">·</span>
-            <span className="ml-3 text-green mono-num">8</span>
-            <span className="text-fg-dim"> active</span>
-            <span className="ml-3 text-fg-dim">·</span>
-            <span className="ml-3 text-fg mono-num">47</span>
-            <span className="text-fg-dim"> runs/day</span>
-            <span className="ml-3 text-fg-dim">·</span>
-            <span className="ml-3 text-red mono-num">1</span>
-            <span className="text-fg-dim"> failing</span>
-          </span>
-        </div>
+    <section className="pt-2">
+      <div className="mb-3 flex items-center gap-2 text-[12px] text-fg-muted">
+        <Link to="/v2">Workspace</Link>
+        <span className="text-fg-dim">/</span>
+        <span className="text-fg">Workflows</span>
       </div>
-      <div className="flex shrink-0 gap-2">
-        <button className="rounded-md border border-line-strong bg-surface px-3 py-2 text-[13px] font-medium hover:bg-surface-2">
-          ⤴ Import
-        </button>
-        <button className="rounded-md border border-fg bg-fg px-3.5 py-2 text-[13px] font-semibold text-canvas hover:bg-fg/90">
-          + New workflow
-        </button>
+      <div className="flex items-end justify-between gap-8">
+        <div className="max-w-2xl">
+          <h1 className="text-[36px] font-semibold leading-[1.05] tracking-tighter">Workflows</h1>
+          <p className="mt-3 text-[16px] leading-[1.5] text-fg-muted">
+            Orchestrate event-driven and scheduled automations across your workspace.
+          </p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <button className="rounded-md border border-line-strong bg-surface px-3.5 py-2 text-[13px] font-medium hover:bg-surface-2">
+            Import
+          </button>
+          <button className="rounded-md border border-fg bg-fg px-4 py-2 text-[13px] font-semibold text-canvas hover:bg-fg/90">
+            New workflow
+          </button>
+        </div>
       </div>
     </section>
   );
 }
 
 /* =========================================================================
-   KPI STRIP
+   INSIGHT — single most important takeaway
    ========================================================================= */
 
-function KpiStrip() {
-  const k = [
-    { lbl: "Workflows", v: "12", delta: "8 active · 4 paused", spark: "M0,16 L20,15 L40,15 L60,14 L80,13" },
-    { lbl: "Active", v: "8", color: "green" as const, delta: "↑ 1 this week", up: true, spark: "M0,18 L20,17 L40,15 L60,12 L80,9" },
-    { lbl: "Runs · 24h", v: "1,142", delta: "47 / hour avg", spark: "M0,18 L10,17 L20,15 L30,16 L40,12 L50,11 L60,9 L70,8 L80,7" },
-    { lbl: "Failures · 24h", v: "4", color: "red" as const, delta: "0.35% failure rate", spark: "M0,18 L20,17 L40,17 L60,12 L80,7" },
-    { lbl: "Avg execution", v: "1.4", unit: "s", delta: "p99 4.2s", spark: "M0,16 L20,16 L40,15 L60,14 L80,14" },
+function Insight() {
+  return (
+    <section>
+      <div className="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+        Right now
+      </div>
+      <div className="flex items-start gap-4 rounded-xl border border-amber/30 bg-amber/[0.04] px-6 py-6">
+        <span className="mt-1 inline-flex size-2 shrink-0 rounded-full bg-amber" />
+        <div className="flex-1">
+          <h2 className="text-[22px] font-semibold leading-[1.2] tracking-tight text-fg">
+            Weekly customer health report is failing at step 4.
+          </h2>
+          <p className="mt-2 text-[14px] leading-[1.55] text-fg-muted">
+            Otherwise healthy: 8 of 12 workflows active, 1,142 runs in the last 24h, 0.35% failure rate.
+          </p>
+          <div className="mt-4 flex gap-2">
+            <button className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-[12px] font-medium hover:bg-surface-2">
+              Inspect run
+            </button>
+            <button className="rounded-md border border-line bg-transparent px-3 py-1.5 text-[12px] text-fg-muted hover:bg-surface-2">
+              Mute alert
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* =========================================================================
+   STATS — three large numbers
+   ========================================================================= */
+
+function Stats() {
+  const stats: Array<{ lbl: string; v: string; unit?: string; sub: string; tone?: "green" | "red" }> = [
+    { lbl: "Runs · 24h", v: "1,142", sub: "47 / hour average" },
+    { lbl: "Active workflows", v: "8", sub: "of 12 total · 4 paused", tone: "green" },
+    { lbl: "Avg execution", v: "1.4", unit: "s", sub: "p99 4.2s" },
   ];
   return (
-    <section className="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-5">
-      {k.map((x) => (
-        <div key={x.lbl} className="relative flex min-h-[112px] flex-col gap-1.5 bg-surface px-4 py-4 hover:bg-surface-2">
-          <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-fg-muted">{x.lbl}</span>
-          <span
-            className={`mono-num text-[26px] font-semibold leading-none tracking-tighter ${
-              x.color === "red" ? "text-red" : x.color === "green" ? "text-green" : "text-fg"
-            }`}
-          >
-            {x.v}
-            {x.unit && <span className="ml-px text-[13px] font-normal text-fg-muted tracking-tight">{x.unit}</span>}
-          </span>
-          <span className={`mono-num text-[11px] ${x.up ? "text-green" : x.color === "red" ? "text-red" : "text-fg-muted"}`}>{x.delta}</span>
-          <svg className="absolute bottom-2.5 right-3.5 h-7 w-20" viewBox="0 0 80 28">
-            <path
-              d={x.spark}
-              fill="none"
-              stroke={x.color === "red" ? "var(--color-red)" : x.color === "green" ? "var(--color-green)" : "var(--color-fg-dim)"}
-              strokeWidth="1.4"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
-      ))}
+    <section>
+      <div className="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+        At a glance
+      </div>
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
+        {stats.map((s) => (
+          <div key={s.lbl} className="border-t border-line pt-5">
+            <div className="text-[13px] text-fg-muted">{s.lbl}</div>
+            <div
+              className={`mono-num mt-3 text-[32px] font-semibold leading-none tracking-tighter ${
+                s.tone === "green" ? "text-green" : s.tone === "red" ? "text-red" : "text-fg"
+              }`}
+            >
+              {s.v}
+              {s.unit && <span className="ml-1 text-[16px] font-normal text-fg-muted">{s.unit}</span>}
+            </div>
+            <div className="mt-3 text-[13px] text-fg-muted">{s.sub}</div>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
@@ -150,83 +160,81 @@ const WORKFLOWS: Array<{
 
 function WorkflowsTable() {
   return (
-    <section className="mb-4 overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
+    <section>
+      <div className="mb-5 flex items-end justify-between">
         <div>
-          <h3 className="text-[13px] font-medium">Workflows</h3>
-          <div className="mt-0.5 text-[11px] text-fg-muted">10 of 12 · click a row to inspect canvas</div>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="flex gap-1 rounded-md border border-line-strong bg-surface p-[3px] font-mono text-[10px]">
-            {[
-              ["all", "12", true],
-              ["active", "8"],
-              ["paused", "3"],
-              ["failing", "1"],
-            ].map(([l, n, a]) => (
-              <a
-                key={l as string}
-                href="#"
-                className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 ${a ? "bg-surface-2 text-fg" : "text-fg-muted hover:text-fg"}`}
-              >
-                {l as string}
-                <span className="text-fg-dim">{n as string}</span>
-              </a>
-            ))}
+          <div className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+            All workflows
           </div>
+          <h2 className="text-[20px] font-semibold tracking-tight">12 workflows</h2>
+        </div>
+        <div className="flex gap-1 rounded-md border border-line-strong bg-surface p-[3px] font-mono text-[11px]">
+          {[
+            ["all", "12", true],
+            ["active", "8"],
+            ["paused", "3"],
+            ["failing", "1"],
+          ].map(([l, n, a]) => (
+            <a
+              key={l as string}
+              href="#"
+              className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 ${a ? "bg-surface-2 text-fg" : "text-fg-muted hover:text-fg"}`}
+            >
+              {l as string}
+              <span className="text-fg-dim">{n as string}</span>
+            </a>
+          ))}
         </div>
       </div>
-      <div className="grid grid-cols-[1fr_140px_60px_120px_110px_70px_46px] gap-3 border-b border-line bg-surface-2 px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-fg-dim">
-        <span>name · trigger</span>
-        <span>trigger detail</span>
-        <span className="text-right">steps</span>
-        <span>last run</span>
-        <span>success · 7d</span>
-        <span className="text-right">avg dur</span>
-        <span className="text-right">owner</span>
+      <div className="overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="grid grid-cols-[1fr_140px_120px_100px_46px] gap-4 border-b border-line px-6 py-3 font-mono text-[11px] uppercase tracking-[0.12em] text-fg-dim">
+          <span>Workflow</span>
+          <span>Last run</span>
+          <span>Success · 7d</span>
+          <span className="text-right">Avg dur</span>
+          <span className="text-right">Owner</span>
+        </div>
+        {WORKFLOWS.map((w) => (
+          <WorkflowRow key={w.id} w={w} />
+        ))}
       </div>
-      {WORKFLOWS.map((w) => (
-        <WorkflowRow key={w.id} w={w} />
-      ))}
     </section>
   );
 }
 
 function WorkflowRow({ w }: { w: (typeof WORKFLOWS)[number] }) {
   const failing = w.status === "fail";
-  const cls = w.selected ? "bg-surface-2 ring-1 ring-fg/20" : "hover:bg-surface-2";
+  const cls = w.selected ? "bg-surface-2" : "hover:bg-surface-2";
   const tip = TRIG_META[w.trigger];
   return (
-    <div className={`grid grid-cols-[1fr_140px_60px_120px_110px_70px_46px] items-center gap-3 border-t border-line px-4 py-2.5 text-[12px] ${cls}`}>
+    <div className={`grid grid-cols-[1fr_140px_120px_100px_46px] items-center gap-4 border-t border-line px-6 py-4 text-[13px] ${cls}`}>
       <div className="min-w-0">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <span className={`grid size-5 place-items-center rounded ${tip.bg}`}>
             <span className={`font-mono text-[9px] font-bold ${tip.fg}`}>{tip.glyph}</span>
           </span>
-          <span className={`truncate ${failing ? "text-red" : "text-fg"} font-medium`}>{w.name}</span>
+          <span className={`truncate font-medium ${failing ? "text-red" : "text-fg"}`}>{w.name}</span>
           {failing && (
             <span className="rounded border border-red/30 bg-red/[0.06] px-1.5 py-px font-mono text-[9px] uppercase tracking-wider text-red">failing</span>
           )}
         </div>
-        <div className="mt-0.5 truncate font-mono text-[10px] text-fg-dim">
-          {w.id} · trigger: <span className="text-fg-muted">{w.trigger}</span>
+        <div className="mt-1 truncate font-mono text-[11px] text-fg-dim">
+          {w.id} · {w.trigger} · {w.triggerDetail} · {w.steps} steps
         </div>
       </div>
-      <span className="truncate font-mono text-[11px] text-fg-muted">{w.triggerDetail}</span>
-      <span className="mono-num text-right text-[11px] text-fg">{w.steps}</span>
-      <span className={`truncate font-mono text-[11px] ${failing ? "text-red" : "text-fg-muted"}`}>{w.lastRun}</span>
-      <div className="flex h-4 items-end gap-[2px]">
+      <span className={`truncate font-mono text-[12px] ${failing ? "text-red" : "text-fg-muted"}`}>{w.lastRun}</span>
+      <div className="flex h-5 items-end gap-[2px]">
         {w.successBars.map((b, i) => (
           <span
             key={i}
             className={`flex-1 rounded-sm ${b < 70 ? "bg-red" : b < 95 ? "bg-amber" : "bg-green"}`}
-            style={{ height: `${Math.max(10, b)}%`, opacity: 0.8 }}
+            style={{ height: `${Math.max(10, b)}%`, opacity: 0.85 }}
           />
         ))}
       </div>
-      <span className="mono-num text-right text-[11px] text-fg-muted">{w.avgDur}</span>
+      <span className="mono-num text-right text-[12px] text-fg-muted">{w.avgDur}</span>
       <span className="flex justify-end">
-        <img src={AV[w.owner]} alt={w.owner} />
+        <img src={AV[w.owner]} alt={w.owner} className="size-6 rounded-full" />
       </span>
     </div>
   );
@@ -234,7 +242,7 @@ function WorkflowRow({ w }: { w: (typeof WORKFLOWS)[number] }) {
 
 const TRIG_META: Record<Trigger, { glyph: string; bg: string; fg: string }> = {
   webhook: { glyph: "W", bg: "bg-cyan/15 border border-cyan/30", fg: "text-cyan" },
-  cron: { glyph: "⏱", bg: "bg-purple/15 border border-purple/30", fg: "text-purple" },
+  cron: { glyph: "C", bg: "bg-purple/15 border border-purple/30", fg: "text-purple" },
   event: { glyph: "E", bg: "bg-amber/15 border border-amber/30", fg: "text-amber" },
   alert: { glyph: "!", bg: "bg-red/15 border border-red/30", fg: "text-red" },
   api: { glyph: "A", bg: "bg-blue/15 border border-blue/30", fg: "text-blue" },
@@ -305,106 +313,99 @@ function canvasEdgePath(a: CanvasNode, b: CanvasNode) {
 
 function Canvas() {
   return (
-    <section className="mb-4 overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-        <div className="flex items-center gap-3">
-          <span className="grid size-7 place-items-center rounded-md bg-cyan/[0.15] ring-1 ring-cyan/30">
-            <span className="font-mono text-[12px] font-semibold text-cyan">W</span>
-          </span>
-          <div>
-            <h3 className="text-[13px] font-medium">Onboard new customer · canvas</h3>
-            <div className="mt-0.5 font-mono text-[11px] text-fg-muted">
-              wf_a01 · 8 steps · v12 · last edited 26m ago by chronark
-            </div>
+    <section>
+      <div className="mb-5 flex items-end justify-between gap-4">
+        <div>
+          <div className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+            Selected workflow
           </div>
+          <h2 className="text-[20px] font-semibold tracking-tight">Onboard new customer</h2>
+          <p className="mt-1.5 font-mono text-[12px] text-fg-muted">
+            wf_a01 · 8 steps · v12 · last edited 26m ago by chronark
+          </p>
         </div>
         <div className="flex items-center gap-2">
-          <button className="rounded-md border border-line-strong bg-surface px-2.5 py-1 text-[11px] hover:bg-surface-2">↻ Diff</button>
-          <button className="rounded-md border border-line-strong bg-surface px-2.5 py-1 text-[11px] hover:bg-surface-2">▶ Test run</button>
-          <button className="rounded-md border border-line-strong bg-surface px-2.5 py-1 text-[11px] hover:bg-surface-2">⏸ Pause</button>
-          <button className="rounded-md border border-fg bg-fg px-2.5 py-1 text-[11px] font-semibold text-canvas">Deploy</button>
+          <button className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-[12px] hover:bg-surface-2">Diff</button>
+          <button className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-[12px] hover:bg-surface-2">Test run</button>
+          <button className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-[12px] hover:bg-surface-2">Pause</button>
+          <button className="rounded-md border border-fg bg-fg px-3 py-1.5 text-[12px] font-semibold text-canvas">Deploy</button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px]">
-        {/* CANVAS */}
-        <div className="relative overflow-x-auto bg-surface-2/30">
-          <div className="absolute inset-0 [background:radial-gradient(rgba(82,82,91,0.18)_1px,transparent_1px)] [background-size:24px_24px]" />
-          <svg viewBox="0 0 1820 440" className="relative w-full" style={{ minWidth: 1100 }}>
-            <defs>
-              <marker id="wf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M0,0 L10,5 L0,10 z" fill="var(--color-fg-dim)" />
-              </marker>
-              <marker id="wf-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M0,0 L10,5 L0,10 z" fill="var(--color-green)" />
-              </marker>
-              <marker id="wf-arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M0,0 L10,5 L0,10 z" fill="var(--color-cyan)" />
-              </marker>
-              <marker id="wf-arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M0,0 L10,5 L0,10 z" fill="var(--color-amber)" />
-              </marker>
-              <filter id="wf-glow" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="3" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
+      <div className="overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px]">
+          <div className="relative overflow-x-auto bg-surface-2/30">
+            <div className="absolute inset-0 [background:radial-gradient(rgba(82,82,91,0.18)_1px,transparent_1px)] [background-size:24px_24px]" />
+            <svg viewBox="0 0 1820 440" className="relative w-full" style={{ minWidth: 1100 }}>
+              <defs>
+                <marker id="wf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--color-fg-dim)" />
+                </marker>
+                <marker id="wf-arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--color-cyan)" />
+                </marker>
+                <marker id="wf-arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--color-amber)" />
+                </marker>
+                <filter id="wf-glow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="3" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
 
-            {/* edges */}
-            {CANVAS_EDGES.map((e, i) => {
-              const a = nodeById(e.from);
-              const b = nodeById(e.to);
-              const stroke =
-                e.tone === "branch-yes"
-                  ? "var(--color-cyan)"
-                  : e.tone === "branch-no"
-                  ? "var(--color-amber)"
-                  : e.tone === "fail"
-                  ? "var(--color-red)"
-                  : "var(--color-line-strong)";
-              const marker =
-                e.tone === "branch-yes"
-                  ? "url(#wf-arrow-cyan)"
-                  : e.tone === "branch-no"
-                  ? "url(#wf-arrow-amber)"
-                  : "url(#wf-arrow)";
-              const path = canvasEdgePath(a, b);
-              const labelX = (a.x + (a.w || NW) + b.x) / 2;
-              const labelY = (a.y + b.y) / 2 + NH / 2 - 6;
-              return (
-                <g key={i}>
-                  <path d={path} fill="none" stroke={stroke} strokeWidth={1.4} opacity={0.85} markerEnd={marker} />
-                  {e.label && (
-                    <g>
-                      <rect x={labelX - 18} y={labelY - 9} width={36} height={14} rx={3} fill="var(--color-surface)" stroke="var(--color-line)" />
-                      <text
-                        x={labelX}
-                        y={labelY + 1}
-                        textAnchor="middle"
-                        fontSize="9"
-                        fill={e.tone === "branch-yes" ? "var(--color-cyan)" : e.tone === "branch-no" ? "var(--color-amber)" : "var(--color-fg-muted)"}
-                        className="font-mono"
-                      >
-                        {e.label}
-                      </text>
-                    </g>
-                  )}
-                </g>
-              );
-            })}
+              {CANVAS_EDGES.map((e, i) => {
+                const a = nodeById(e.from);
+                const b = nodeById(e.to);
+                const stroke =
+                  e.tone === "branch-yes"
+                    ? "var(--color-cyan)"
+                    : e.tone === "branch-no"
+                    ? "var(--color-amber)"
+                    : e.tone === "fail"
+                    ? "var(--color-red)"
+                    : "var(--color-line-strong)";
+                const marker =
+                  e.tone === "branch-yes"
+                    ? "url(#wf-arrow-cyan)"
+                    : e.tone === "branch-no"
+                    ? "url(#wf-arrow-amber)"
+                    : "url(#wf-arrow)";
+                const path = canvasEdgePath(a, b);
+                const labelX = (a.x + (a.w || NW) + b.x) / 2;
+                const labelY = (a.y + b.y) / 2 + NH / 2 - 6;
+                return (
+                  <g key={i}>
+                    <path d={path} fill="none" stroke={stroke} strokeWidth={1.4} opacity={0.85} markerEnd={marker} />
+                    {e.label && (
+                      <g>
+                        <rect x={labelX - 18} y={labelY - 9} width={36} height={14} rx={3} fill="var(--color-surface)" stroke="var(--color-line)" />
+                        <text
+                          x={labelX}
+                          y={labelY + 1}
+                          textAnchor="middle"
+                          fontSize="9"
+                          fill={e.tone === "branch-yes" ? "var(--color-cyan)" : e.tone === "branch-no" ? "var(--color-amber)" : "var(--color-fg-muted)"}
+                          className="font-mono"
+                        >
+                          {e.label}
+                        </text>
+                      </g>
+                    )}
+                  </g>
+                );
+              })}
 
-            {/* nodes */}
-            {CANVAS.map((n) => (
-              <CanvasNodeShape key={n.id} n={n} />
-            ))}
-          </svg>
+              {CANVAS.map((n) => (
+                <CanvasNodeShape key={n.id} n={n} />
+              ))}
+            </svg>
+          </div>
+
+          <NodeConfigPanel />
         </div>
-
-        {/* RIGHT PANEL: selected node config */}
-        <NodeConfigPanel />
       </div>
     </section>
   );
@@ -414,7 +415,6 @@ function CanvasNodeShape({ n }: { n: CanvasNode }) {
   const w = n.w || NW;
   const h = NH;
   if (n.kind === "branch") {
-    // diamond
     const cx = n.x + w / 2;
     const cy = n.y + h / 2;
     const rx = w / 2;
@@ -464,7 +464,6 @@ function CanvasNodeShape({ n }: { n: CanvasNode }) {
       </g>
     );
   }
-  // action
   const stroke = n.error ? "var(--color-red)" : n.selected ? "var(--color-cyan)" : "var(--color-line-strong)";
   return (
     <g>
@@ -502,18 +501,15 @@ function CanvasNodeShape({ n }: { n: CanvasNode }) {
 
 function NodeConfigPanel() {
   return (
-    <aside className="border-t border-line bg-surface-2/40 px-4 py-4 lg:border-l lg:border-t-0">
-      <div className="mb-3 flex items-center gap-2">
-        <span className="size-1.5 rounded-full bg-cyan" />
-        <span className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">selected node</span>
-      </div>
-      <div className="mb-3">
-        <div className="text-[13px] font-medium">Create identity</div>
-        <div className="mt-0.5 font-mono text-[10px] text-fg-dim">action · n1 · identities.create</div>
+    <aside className="border-t border-line bg-surface px-5 py-5 lg:border-l lg:border-t-0">
+      <div className="mb-1 font-mono text-[11px] uppercase tracking-[0.12em] text-fg-muted">Selected node</div>
+      <div className="mb-5">
+        <div className="text-[15px] font-semibold tracking-tight">Create identity</div>
+        <div className="mt-1 font-mono text-[11px] text-fg-dim">action · n1 · identities.create</div>
       </div>
 
-      <SectionLbl>input mappings</SectionLbl>
-      <div className="overflow-hidden rounded border border-line bg-surface font-mono text-[10.5px]">
+      <SectionLbl>Input mappings</SectionLbl>
+      <div className="overflow-hidden rounded border border-line bg-surface-2/40 font-mono text-[11px]">
         {[
           ["externalId", "{{trigger.body.user.id}}"],
           ["name", "{{trigger.body.user.fullName}}"],
@@ -521,15 +517,15 @@ function NodeConfigPanel() {
           ["meta.plan", "{{trigger.body.plan}}"],
           ["meta.source", '"signup-flow"'],
         ].map(([k, v], i) => (
-          <div key={i} className={`grid grid-cols-[100px_1fr] gap-1 px-2 py-1.5 ${i ? "border-t border-line" : ""}`}>
+          <div key={i} className={`grid grid-cols-[100px_1fr] gap-2 px-2.5 py-2 ${i ? "border-t border-line" : ""}`}>
             <span className="text-fg-muted">{k}</span>
             <span className="truncate text-cyan">{v}</span>
           </div>
         ))}
       </div>
 
-      <SectionLbl className="mt-4">output schema</SectionLbl>
-      <pre className="overflow-x-auto rounded border border-line bg-surface px-2 py-1.5 font-mono text-[10.5px] leading-relaxed text-fg-muted">
+      <SectionLbl className="mt-6">Output schema</SectionLbl>
+      <pre className="overflow-x-auto rounded border border-line bg-surface-2/40 px-2.5 py-2 font-mono text-[11px] leading-relaxed text-fg-muted">
 {`{
   identityId: string,
   externalId: string,
@@ -537,15 +533,15 @@ function NodeConfigPanel() {
 }`}
       </pre>
 
-      <SectionLbl className="mt-4">retry policy</SectionLbl>
-      <div className="space-y-1 text-[11px]">
+      <SectionLbl className="mt-6">Retry policy</SectionLbl>
+      <div className="text-[12px]">
         <KV k="max attempts" v="3" />
         <KV k="backoff" v="exponential · 2x · cap 30s" />
         <KV k="jitter" v="±25%" />
       </div>
 
-      <SectionLbl className="mt-4">error handler</SectionLbl>
-      <div className="grid grid-cols-2 gap-1 font-mono text-[10px]">
+      <SectionLbl className="mt-6">Error handler</SectionLbl>
+      <div className="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
         {[
           ["continue", false],
           ["abort", false],
@@ -554,7 +550,7 @@ function NodeConfigPanel() {
         ].map(([l, on]) => (
           <span
             key={l as string}
-            className={`rounded border px-2 py-1 text-center ${
+            className={`rounded border px-2 py-1.5 text-center ${
               on ? "border-cyan bg-cyan/[0.06] text-cyan" : "border-line-strong bg-surface text-fg-muted"
             }`}
           >
@@ -563,9 +559,9 @@ function NodeConfigPanel() {
         ))}
       </div>
 
-      <div className="mt-4 flex gap-2 border-t border-line pt-3">
-        <button className="flex-1 rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-[11px] hover:bg-surface-2">Test step</button>
-        <button className="flex-1 rounded-md border border-fg bg-fg px-2.5 py-1.5 text-[11px] font-semibold text-canvas">Save</button>
+      <div className="mt-6 flex gap-2 border-t border-line pt-5">
+        <button className="flex-1 rounded-md border border-line-strong bg-surface px-3 py-2 text-[12px] hover:bg-surface-2">Test step</button>
+        <button className="flex-1 rounded-md border border-fg bg-fg px-3 py-2 text-[12px] font-semibold text-canvas">Save</button>
       </div>
     </aside>
   );
@@ -573,7 +569,7 @@ function NodeConfigPanel() {
 
 function SectionLbl({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`mb-1.5 font-mono text-[10px] font-medium uppercase tracking-wider text-fg-muted ${className}`}>
+    <div className={`mb-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-fg-muted ${className}`}>
       {children}
     </div>
   );
@@ -581,7 +577,7 @@ function SectionLbl({ children, className = "" }: { children: React.ReactNode; c
 
 function KV({ k, v }: { k: string; v: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-2 border-b border-line py-1 last:border-b-0">
+    <div className="flex items-baseline justify-between gap-2 border-b border-line py-1.5 last:border-b-0">
       <span className="text-fg-muted">{k}</span>
       <span className="font-mono text-fg">{v}</span>
     </div>
@@ -605,47 +601,70 @@ const RUNS: Array<{ id: string; dur: string; status: "ok" | "fail"; trig: string
 
 function RecentRuns() {
   return (
-    <section className="mb-4 overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3">
+    <section>
+      <div className="mb-5 flex items-end justify-between">
         <div>
-          <h3 className="text-[13px] font-medium">Recent runs</h3>
-          <div className="mt-0.5 text-[11px] text-fg-muted">8 latest of 47 today · 1 failed</div>
+          <div className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+            Recent runs
+          </div>
+          <h2 className="text-[20px] font-semibold tracking-tight">8 latest of 47 today</h2>
+          <p className="mt-1 text-[13px] text-fg-muted">1 failed</p>
         </div>
-        <Link to="/v2/logs" className="text-[11px] text-fg-muted hover:text-fg">
+        <Link to="/v2/logs" className="text-[12px] text-fg-muted hover:text-fg">
           Open in logs →
         </Link>
       </div>
-      <div className="grid grid-cols-[180px_70px_70px_1fr_120px] gap-3 border-b border-line bg-surface-2 px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-fg-dim">
-        <span>run id</span>
-        <span className="text-right">duration</span>
-        <span className="text-right">status</span>
-        <span>triggered by</span>
-        <span className="text-right">started</span>
-      </div>
-      {RUNS.map((r) => (
-        <div key={r.id} className="grid grid-cols-[180px_70px_70px_1fr_120px] items-center gap-3 border-t border-line px-4 py-2 text-[11px] hover:bg-surface-2">
-          <span className="font-mono text-fg-dim">{r.id}</span>
-          <span className="mono-num text-right text-fg">{r.dur}</span>
-          <span className={`text-right font-mono text-[10px] ${r.status === "fail" ? "text-red" : "text-green"}`}>{r.status}</span>
-          <span className="truncate text-fg-muted">
-            {r.trig}
-            {r.node && <span className="ml-2 text-red">· failed at {r.node}</span>}
-          </span>
-          <span className="text-right font-mono text-[10px] text-fg-dim">{r.started}</span>
+      <div className="overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="grid grid-cols-[200px_80px_80px_1fr_120px] gap-4 border-b border-line px-6 py-3 font-mono text-[11px] uppercase tracking-[0.12em] text-fg-dim">
+          <span>Run id</span>
+          <span className="text-right">Duration</span>
+          <span className="text-right">Status</span>
+          <span>Triggered by</span>
+          <span className="text-right">Started</span>
         </div>
-      ))}
+        {RUNS.map((r) => (
+          <div key={r.id} className="grid grid-cols-[200px_80px_80px_1fr_120px] items-center gap-4 border-t border-line px-6 py-3 text-[12px] hover:bg-surface-2">
+            <span className="font-mono text-fg-dim">{r.id}</span>
+            <span className="mono-num text-right text-fg">{r.dur}</span>
+            <span className={`text-right font-mono text-[11px] ${r.status === "fail" ? "text-red" : "text-green"}`}>{r.status}</span>
+            <span className="truncate text-fg-muted">
+              {r.trig}
+              {r.node && <span className="ml-2 text-red">· failed at {r.node}</span>}
+            </span>
+            <span className="text-right font-mono text-[11px] text-fg-dim">{r.started}</span>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
 
 /* =========================================================================
-   TRIGGER LIBRARY
+   LIBRARY (TRIGGERS + NODES)
    ========================================================================= */
+
+function Library() {
+  return (
+    <section>
+      <div className="mb-5">
+        <div className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+          Building blocks
+        </div>
+        <h2 className="text-[20px] font-semibold tracking-tight">Triggers and nodes</h2>
+        <p className="mt-1 text-[13px] text-fg-muted">Drag onto a canvas to compose a new workflow.</p>
+      </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <TriggerLibrary />
+        <NodeLibrary />
+      </div>
+    </section>
+  );
+}
 
 function TriggerLibrary() {
   const trigs: Array<{ name: string; desc: string; tone: "cyan" | "purple" | "amber" | "red" | "blue" | "muted"; glyph: string }> = [
     { name: "Webhook", desc: "HTTP POST endpoint with secret verification", tone: "cyan", glyph: "W" },
-    { name: "Cron", desc: "Schedule on a UTC cron expression", tone: "purple", glyph: "⏱" },
+    { name: "Cron", desc: "Schedule on a UTC cron expression", tone: "purple", glyph: "C" },
     { name: "Event", desc: "Internal pub/sub event bus", tone: "amber", glyph: "E" },
     { name: "Alert", desc: "Fire when an alert rule transitions", tone: "red", glyph: "!" },
     { name: "API call", desc: "Invoke programmatically via SDK", tone: "blue", glyph: "A" },
@@ -653,15 +672,13 @@ function TriggerLibrary() {
   ];
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-        <div>
-          <h3 className="text-[13px] font-medium">Trigger types</h3>
-          <div className="mt-0.5 text-[11px] text-fg-muted">Drag a trigger to start a new workflow</div>
-        </div>
+      <div className="border-b border-line px-6 py-4">
+        <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-fg-muted">Triggers</div>
+        <div className="mt-1 text-[13px] text-fg">6 ways to start a workflow</div>
       </div>
-      <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
+      <div className="divide-y divide-line">
         {trigs.map((t) => (
-          <div key={t.name} className="flex items-start gap-2.5 bg-surface px-4 py-3 hover:bg-surface-2">
+          <div key={t.name} className="flex items-start gap-3 px-6 py-4 hover:bg-surface-2">
             <span
               className={`grid size-7 shrink-0 place-items-center rounded ${
                 t.tone === "cyan"
@@ -680,8 +697,8 @@ function TriggerLibrary() {
               <span className="font-mono text-[12px] font-bold">{t.glyph}</span>
             </span>
             <div className="min-w-0">
-              <div className="text-[12px] font-medium text-fg">{t.name}</div>
-              <div className="mt-0.5 text-[11px] text-fg-muted">{t.desc}</div>
+              <div className="text-[13px] font-medium text-fg">{t.name}</div>
+              <div className="mt-1 text-[12px] text-fg-muted">{t.desc}</div>
             </div>
           </div>
         ))}
@@ -689,10 +706,6 @@ function TriggerLibrary() {
     </div>
   );
 }
-
-/* =========================================================================
-   NODE LIBRARY
-   ========================================================================= */
 
 function NodeLibrary() {
   const nodes: Array<{ name: string; desc: string; tone: string }> = [
@@ -711,23 +724,21 @@ function NodeLibrary() {
   ];
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-        <div>
-          <h3 className="text-[13px] font-medium">Node types</h3>
-          <div className="mt-0.5 text-[11px] text-fg-muted">12 step types · drag onto canvas</div>
-        </div>
+      <div className="border-b border-line px-6 py-4">
+        <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-fg-muted">Nodes</div>
+        <div className="mt-1 text-[13px] text-fg">12 step types</div>
       </div>
-      <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-px bg-line">
         {nodes.map((n) => (
-          <div key={n.name} className="bg-surface px-3 py-2.5 hover:bg-surface-2">
-            <div className="flex items-center gap-1.5">
+          <div key={n.name} className="bg-surface px-5 py-3.5 hover:bg-surface-2">
+            <div className="flex items-center gap-2">
               <span
                 className="size-1.5 rounded-full"
                 style={{ background: `var(--color-${n.tone === "fg-muted" ? "fg-muted" : n.tone})` }}
               />
-              <span className="text-[12px] font-medium text-fg">{n.name}</span>
+              <span className="text-[13px] font-medium text-fg">{n.name}</span>
             </div>
-            <div className="mt-0.5 text-[10.5px] text-fg-muted">{n.desc}</div>
+            <div className="mt-1 text-[12px] text-fg-muted">{n.desc}</div>
           </div>
         ))}
       </div>
@@ -749,31 +760,33 @@ function Templates() {
     { name: "GitHub → Slack", desc: "Forward filtered events to a channel", steps: 4, tone: "blue" },
   ];
   return (
-    <section className="mt-4 overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
+    <section>
+      <div className="mb-5 flex items-end justify-between">
         <div>
-          <h3 className="text-[13px] font-medium">Starter templates</h3>
-          <div className="mt-0.5 text-[11px] text-fg-muted">Bootstrap a workflow from a proven shape</div>
+          <div className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+            Templates
+          </div>
+          <h2 className="text-[20px] font-semibold tracking-tight">Bootstrap from a proven shape</h2>
         </div>
-        <a href="#" className="text-[11px] text-fg-muted hover:text-fg">
+        <a href="#" className="text-[12px] text-fg-muted hover:text-fg">
           Browse all →
         </a>
       </div>
-      <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
         {tpls.map((t) => (
-          <div key={t.name} className="bg-surface px-5 py-4 hover:bg-surface-2">
+          <div key={t.name} className="bg-surface px-6 py-5 hover:bg-surface-2">
             <div className="flex items-center gap-2">
               <span
                 className="size-2 rounded-sm"
                 style={{ background: `var(--color-${t.tone})` }}
               />
-              <span className="text-[13px] font-medium text-fg">{t.name}</span>
-              <span className="ml-auto font-mono text-[10px] text-fg-dim">{t.steps} steps</span>
+              <span className="text-[14px] font-medium text-fg">{t.name}</span>
+              <span className="ml-auto font-mono text-[11px] text-fg-dim">{t.steps} steps</span>
             </div>
-            <p className="mt-1.5 text-[11.5px] text-fg-muted">{t.desc}</p>
-            <div className="mt-3 flex items-center gap-2">
-              <button className="rounded-md border border-line-strong bg-surface px-2.5 py-1 text-[11px] hover:bg-surface-2">Preview</button>
-              <button className="rounded-md border border-fg bg-fg px-2.5 py-1 text-[11px] font-semibold text-canvas">Use template</button>
+            <p className="mt-2 text-[12.5px] leading-[1.55] text-fg-muted">{t.desc}</p>
+            <div className="mt-4 flex items-center gap-2">
+              <button className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-[12px] hover:bg-surface-2">Preview</button>
+              <button className="rounded-md border border-fg bg-fg px-3 py-1.5 text-[12px] font-semibold text-canvas">Use template</button>
             </div>
           </div>
         ))}

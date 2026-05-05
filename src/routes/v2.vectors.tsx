@@ -6,13 +6,14 @@ export const Route = createFileRoute("/v2/vectors")({
 
 function VectorsPage() {
   return (
-    <>
+    <div className="flex flex-col gap-14 pb-20">
       <Header />
-      <KpiStrip />
-      <FilterBar />
-      <IndexesGrid />
-      <ModelRecommendations />
-    </>
+      <Headline />
+      <HeadlineStats />
+      <Recommendation />
+      <IndexesSection />
+      <ExpandedSection />
+    </div>
   );
 }
 
@@ -22,96 +23,148 @@ function VectorsPage() {
 
 function Header() {
   return (
-    <section className="mb-5 flex items-end justify-between border-b border-line pb-5">
-      <div>
-        <div className="mb-1.5 flex items-center gap-2 text-xs text-fg-muted">
-          <Link to="/v2">Workspace</Link>
-          <span className="text-fg-dim">/</span>
-          <span className="text-fg">Vectors</span>
+    <header className="flex flex-col gap-6">
+      <div className="flex items-center gap-2 text-[12px] text-fg-muted">
+        <Link to="/v2" className="hover:text-fg">Workspace</Link>
+        <span className="text-fg-dim">/</span>
+        <span className="text-fg">Vectors</span>
+      </div>
+
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-2xl">
+          <h1 className="text-[36px] font-semibold leading-[1.05] tracking-tighter">
+            Vectors
+          </h1>
+          <p className="mt-3 text-[16px] leading-relaxed text-fg-muted">
+            Eight indexes serving 84k semantic queries a day across two regions, with a p99 of 12ms.
+          </p>
         </div>
-        <h1 className="text-[28px] font-semibold leading-[1.1] tracking-tighter">Vectors</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-fg-muted">
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green opacity-60" />
-            <span className="relative inline-flex size-2 rounded-full bg-green" />
-          </span>
-          <span className="font-mono">
-            <strong className="text-fg mono-num">8</strong>
-            <span className="text-fg-dim"> indexes</span>
-            <span className="ml-3 text-fg-dim">·</span>
-            <span className="ml-3 mono-num text-fg">47.2M</span>
-            <span className="text-fg-dim"> vectors</span>
-            <span className="ml-3 text-fg-dim">·</span>
-            <span className="ml-3 mono-num text-fg">84k</span>
-            <span className="text-fg-dim"> queries / day</span>
-            <span className="ml-3 text-fg-dim">·</span>
-            <span className="ml-3 mono-num text-green">12ms</span>
-            <span className="text-fg-dim"> p99 query</span>
-          </span>
+        <div className="flex shrink-0 gap-2">
+          <button className="rounded-md border border-line-strong bg-surface px-3.5 py-2 text-[13px] font-medium hover:bg-surface-2">
+            Bulk import
+          </button>
+          <button className="rounded-md border border-fg bg-fg px-4 py-2 text-[13px] font-semibold text-canvas hover:bg-fg/90">
+            Create index
+          </button>
         </div>
       </div>
-      <div className="flex shrink-0 gap-2">
-        <button className="rounded-md border border-line-strong bg-surface px-3 py-2 text-[13px] font-medium hover:bg-surface-2">⤓ Bulk import</button>
-        <button className="rounded-md border border-fg bg-fg px-3.5 py-2 text-[13px] font-semibold text-canvas hover:bg-fg/90">+ Create index</button>
-      </div>
+    </header>
+  );
+}
+
+/* =========================================================================
+   LEAD INSIGHT
+   ========================================================================= */
+
+function Headline() {
+  return (
+    <section className="flex flex-col gap-4">
+      <Eyebrow>This week</Eyebrow>
+      <p className="max-w-3xl text-[22px] font-medium leading-snug tracking-tight text-fg">
+        Query volume is up <span className="text-green">12%</span> while p99 latency holds at{" "}
+        <span className="mono-num">12ms</span>. The largest contributor is{" "}
+        <span className="font-mono text-cyan">rag-knowledgebase</span>, now serving 14k queries a day.
+      </p>
     </section>
   );
 }
 
 /* =========================================================================
-   KPI STRIP
+   HEADLINE STATS
    ========================================================================= */
 
-function KpiStrip() {
-  const k = [
-    { lbl: "Indexes", v: "8", delta: "across 4 regions", spark: "M0,18 L20,18 L40,18 L60,16 L80,16" },
-    { lbl: "Vectors total", v: "47.2", unit: "M", delta: "↑ 1.8M today", up: true, spark: "M0,22 L20,18 L40,15 L60,11 L80,7" },
-    { lbl: "Avg dimensions", v: "1,584", delta: "weighted by index size", spark: "M0,18 L20,17 L40,17 L60,16 L80,15" },
-    { lbl: "Queries · 24h", v: "84k", delta: "↑ 12% vs prev wk", up: true, spark: "M0,20 L20,17 L40,14 L60,9 L80,4" },
-    { lbl: "p99 query", v: "12", unit: "ms", delta: "rag-knowledgebase · iad1", spark: "M0,12 L20,11 L40,12 L60,11 L80,10" },
-    { lbl: "Storage", v: "84.2", unit: "GB", delta: "of 500 GB plan · 17%", spark: "M0,18 L20,16 L40,14 L60,12 L80,10" },
-  ];
+function HeadlineStats() {
   return (
-    <section className="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-6">
-      {k.map((x) => (
-        <div key={x.lbl} className="relative flex min-h-[116px] flex-col gap-1.5 bg-surface px-4 py-4 hover:bg-surface-2">
-          <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-fg-muted">{x.lbl}</span>
-          <span className="mono-num text-[26px] font-semibold leading-none tracking-tighter">
-            {x.v}{x.unit && <span className="ml-px text-[13px] font-normal text-fg-muted tracking-tight">{x.unit}</span>}
-          </span>
-          <span className={`mono-num text-[11px] ${x.up ? "text-green" : "text-fg-muted"}`}>{x.delta}</span>
-          <svg className="absolute bottom-2.5 right-3.5 h-7 w-20" viewBox="0 0 80 28">
-            <path d={x.spark} fill="none" stroke="var(--color-fg-dim)" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round" />
-          </svg>
-        </div>
-      ))}
+    <section className="grid grid-cols-1 gap-12 md:grid-cols-3">
+      <Stat
+        label="Vectors"
+        value="47.2M"
+        sub="across 8 indexes"
+        accent="↑ 1.8M added today"
+        accentTone="green"
+      />
+      <Stat
+        label="Queries · 24h"
+        value="84k"
+        sub="semantic, hybrid, keyword"
+        accent="↑ 12% week over week"
+        accentTone="green"
+      />
+      <Stat
+        label="p99 latency"
+        value="12ms"
+        sub="rag-knowledgebase · iad1"
+        accent="84.2 GB of 500 GB plan"
+        accentTone="muted"
+      />
     </section>
   );
 }
 
-/* =========================================================================
-   FILTER BAR
-   ========================================================================= */
-
-function FilterBar() {
+function Stat({
+  label,
+  value,
+  sub,
+  accent,
+  accentTone,
+}: {
+  label: string;
+  value: string;
+  sub: string;
+  accent: string;
+  accentTone: "green" | "muted";
+}) {
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-2.5">
-      <div className="flex gap-1 rounded-md border border-line-strong bg-surface p-[3px]">
-        {[["All", "8", true], ["text", "5"], ["code", "1"], ["image", "1"], ["other", "1"]].map(([l, n, a]) => (
-          <a key={l as string} href="#" className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium ${a ? "bg-surface-2 text-fg" : "text-fg-muted hover:text-fg"}`}>
-            {l}<span className="font-mono text-[10px] text-fg-dim">{n}</span>
-          </a>
-        ))}
-      </div>
-      <div className="flex max-w-[360px] flex-1 items-center gap-2 rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs text-fg-muted">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-fg-dim"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-        Search index · embedding model · region
-        <kbd className="ml-auto rounded border border-line-strong px-1.5 py-px font-mono text-[10px] text-fg-dim">/</kbd>
-      </div>
-      <a href="#" className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs hover:bg-surface-2">Region</a>
-      <a href="#" className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs hover:bg-surface-2">Metric</a>
-      <span className="ml-auto font-mono text-[10px] uppercase tracking-wider text-fg-dim">workspace · chronark</span>
+    <div className="flex flex-col gap-3">
+      <span className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">
+        {label}
+      </span>
+      <span className="mono-num text-[34px] font-semibold leading-none tracking-tighter">
+        {value}
+      </span>
+      <span className="text-[13px] text-fg-muted">{sub}</span>
+      <span
+        className={`mono-num text-[11px] ${
+          accentTone === "green" ? "text-green" : "text-fg-dim"
+        }`}
+      >
+        {accent}
+      </span>
     </div>
+  );
+}
+
+/* =========================================================================
+   RECOMMENDATION
+   ========================================================================= */
+
+function Recommendation() {
+  return (
+    <section className="flex flex-col gap-4">
+      <Eyebrow>Recommendation</Eyebrow>
+      <div className="flex flex-col gap-5 rounded-xl border border-cyan/25 bg-cyan/[0.03] p-6 md:flex-row md:items-center md:justify-between">
+        <div className="max-w-2xl">
+          <h3 className="text-[18px] font-medium leading-snug tracking-tight">
+            Switch <code className="font-mono text-cyan">audit-anomaly-detection</code> from{" "}
+            <span className="text-fg-muted">ada-002</span> to{" "}
+            <span className="text-cyan">voyage-3</span>
+          </h3>
+          <p className="mt-2 text-[14px] leading-relaxed text-fg-muted">
+            <span className="text-cyan">+23%</span> retrieval@10 on your benchmark,{" "}
+            <span className="text-fg">−42% storage</span> from 1024d vectors, and an estimated{" "}
+            <span className="text-fg">$84/mo</span> in savings.
+          </p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <button className="rounded-md border border-line-strong bg-surface px-3.5 py-2 text-[13px] font-medium hover:bg-surface-2">
+            Dismiss
+          </button>
+          <button className="rounded-md border border-cyan/40 bg-cyan/[0.06] px-3.5 py-2 text-[13px] font-semibold text-cyan hover:bg-cyan/[0.10]">
+            Plan migration
+          </button>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -142,145 +195,149 @@ const INDEXES: Array<{
   { id: "ix_6kGhFs2r", name: "rag-knowledgebase",      model: "voyage-3-large",         dims: 1024, metric: "cosine", vectors: "1.8M",   qpd: "14k",   storage: "8.4 GB", region: "iad1", status: "healthy", expanded: true },
 ];
 
-function IndexesGrid() {
+function IndexesSection() {
   return (
-    <div className="mb-4 overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-        <div>
-          <h3 className="text-[13px] font-medium">Indexes</h3>
-          <div className="mt-0.5 text-[11px] text-fg-muted">8 indexes · click any to inspect, query, and tune</div>
+    <section className="flex flex-col gap-6">
+      <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <Eyebrow>Indexes</Eyebrow>
+          <h2 className="text-[22px] font-medium tracking-tight">All eight indexes</h2>
         </div>
-        <div className="flex gap-1 rounded-md border border-line-strong bg-surface p-[2px]">
-          {["Cards", "Table"].map((r, i) => (
-            <a key={r} href="#" className={`rounded px-2 py-0.5 font-mono text-[10px] ${i === 0 ? "bg-surface-2 text-fg" : "text-fg-muted"}`}>{r}</a>
-          ))}
+        <div className="flex max-w-[320px] flex-1 items-center gap-2 rounded-md border border-line-strong bg-surface px-3 py-2 text-[13px] text-fg-muted">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-fg-dim">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          Search index, model, region
+          <kbd className="ml-auto rounded border border-line-strong px-1.5 py-px font-mono text-[10px] text-fg-dim">/</kbd>
         </div>
       </div>
-      <div className="grid grid-cols-1 gap-px bg-line md:grid-cols-2">
-        {INDEXES.filter((i) => !i.expanded).map((i) => <IndexCard key={i.id} ix={i} />)}
+
+      <div className="overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="grid grid-cols-[1.5fr_1.4fr_70px_70px_80px_70px] gap-4 border-b border-line px-6 py-3 font-mono text-[11px] uppercase tracking-wider text-fg-dim">
+          <span>Index</span>
+          <span>Embedding model</span>
+          <span className="text-right">Vectors</span>
+          <span className="text-right">Q / 24h</span>
+          <span className="text-right">Storage</span>
+          <span className="text-right">Region</span>
+        </div>
+        {INDEXES.map((ix) => (
+          <IndexRow key={ix.id} ix={ix} />
+        ))}
       </div>
-      {INDEXES.filter((i) => i.expanded).map((i) => <ExpandedIndex key={i.id} ix={i} />)}
+    </section>
+  );
+}
+
+function IndexRow({ ix }: { ix: typeof INDEXES[number] }) {
+  const dotCls =
+    ix.status === "healthy" ? "bg-green" : ix.status === "indexing" ? "bg-cyan" : "bg-amber";
+  const dotRing =
+    ix.status === "healthy" ? "ring-green/15" : ix.status === "indexing" ? "ring-cyan/15" : "ring-amber/15";
+  return (
+    <div className="grid grid-cols-[1.5fr_1.4fr_70px_70px_80px_70px] items-center gap-4 border-t border-line px-6 py-4 hover:bg-surface-2">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className={`size-1.5 shrink-0 rounded-full ring-3 ${dotCls} ${dotRing}`} />
+        <span className="truncate text-[14px] font-medium">{ix.name}</span>
+        {ix.status === "stale" && (
+          <span className="rounded-full border border-amber/30 bg-amber/[0.05] px-2 py-px font-mono text-[10px] uppercase tracking-wider text-amber">
+            stale
+          </span>
+        )}
+      </div>
+      <div className="min-w-0 font-mono text-[12px]">
+        <span className="text-cyan">{ix.model}</span>
+        <span className="text-fg-dim"> · {ix.dims}d · {ix.metric}</span>
+      </div>
+      <span className="mono-num text-right text-[14px]">{ix.vectors}</span>
+      <span className="mono-num text-right text-[14px] text-fg-muted">{ix.qpd}</span>
+      <span className="mono-num text-right text-[13px] text-fg-muted">{ix.storage}</span>
+      <span className="text-right font-mono text-[11px] text-fg-dim">{ix.region}</span>
     </div>
   );
 }
 
-function IndexCard({ ix }: { ix: typeof INDEXES[number] }) {
-  const dotCls = ix.status === "healthy" ? "bg-green" : ix.status === "indexing" ? "bg-cyan" : "bg-amber";
-  const dotRing = ix.status === "healthy" ? "ring-green/15" : ix.status === "indexing" ? "ring-cyan/15" : "ring-amber/15";
-  return (
-    <div className="group flex flex-col gap-3 bg-surface px-5 py-4 hover:bg-surface-2">
-      <div className="flex items-center gap-2">
-        <span className={`size-1.5 rounded-full ring-3 ${dotCls} ${dotRing}`} />
-        <span className="text-[13px] font-medium">{ix.name}</span>
-        <span className="rounded border border-line-strong bg-surface-2 px-1.5 py-px font-mono text-[10px] text-fg-muted">{ix.metric}</span>
-        <span className="ml-auto rounded border border-line-strong bg-surface-2 px-1.5 py-px font-mono text-[10px] text-fg-muted">{ix.region}</span>
-      </div>
-      <div className="font-mono text-[10px] text-fg-dim">
-        embed model · <span className="text-cyan">{ix.model}</span> · {ix.dims}d
-      </div>
-      <div className="grid grid-cols-3 gap-3 font-mono text-[11px] text-fg-muted">
-        <div>
-          <div className="text-[10px] uppercase tracking-wider text-fg-dim">vectors</div>
-          <div className="mono-num text-sm font-semibold text-fg">{ix.vectors}</div>
-        </div>
-        <div>
-          <div className="text-[10px] uppercase tracking-wider text-fg-dim">queries / 24h</div>
-          <div className="mono-num text-sm font-semibold text-fg">{ix.qpd}</div>
-        </div>
-        <div>
-          <div className="text-[10px] uppercase tracking-wider text-fg-dim">storage</div>
-          <div className="mono-num text-sm font-semibold text-fg">{ix.storage}</div>
-        </div>
-      </div>
-      <div className="flex items-center justify-between border-t border-line pt-2.5 font-mono text-[10px] text-fg-muted">
-        <span>id <code className="text-fg-dim">{ix.id}</code></span>
-        <button className="rounded border border-line-strong bg-surface px-2 py-1 text-[10px] uppercase tracking-wider hover:bg-surface-2">inspect →</button>
-      </div>
-    </div>
-  );
-}
+/* =========================================================================
+   EXPANDED INDEX
+   ========================================================================= */
 
-function ExpandedIndex({ ix }: { ix: typeof INDEXES[number] }) {
+function ExpandedSection() {
+  const ix = INDEXES.find((i) => i.expanded)!;
   return (
-    <div className="border-t border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-line bg-surface-2 px-5 py-3">
-        <div className="flex items-center gap-2">
-          <span className="size-1.5 rounded-full bg-green ring-3 ring-green/15" />
-          <span className="text-[13px] font-medium">{ix.name}</span>
-          <span className="rounded border border-line-strong bg-surface px-1.5 py-px font-mono text-[10px] text-fg-muted">{ix.metric}</span>
-          <span className="font-mono text-[10px] text-fg-dim">expanded</span>
-          <span className="ml-3 font-mono text-[10px] text-fg-dim">
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <Eyebrow>Inspecting</Eyebrow>
+        <div className="flex items-baseline gap-3">
+          <h2 className="text-[28px] font-semibold tracking-tighter">{ix.name}</h2>
+          <span className="font-mono text-[13px] text-fg-dim">
             {ix.dims}d · <span className="text-cyan">{ix.model}</span> · {ix.region}
           </span>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-[10px] text-fg-muted">{ix.vectors} vectors · {ix.qpd} q/24h</span>
-          <button className="rounded border border-line-strong bg-surface px-2 py-1 font-mono text-[10px] uppercase tracking-wider hover:bg-surface-2">collapse</button>
-        </div>
+        <p className="text-[14px] text-fg-muted">
+          <span className="mono-num text-fg">{ix.vectors}</span> vectors,{" "}
+          <span className="mono-num text-fg">{ix.qpd}</span> queries in the last 24 hours.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-px bg-line lg:grid-cols-[1.5fr_1fr]">
-        <div className="bg-surface">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.6fr_1fr]">
+        <div className="flex flex-col gap-10">
           <SampleVectors />
           <QueryPlayground />
         </div>
         <IndexSide />
       </div>
-    </div>
+    </section>
   );
 }
 
 const SAMPLES = [
-  { id: "v_4xKfJa6Bv2",  text: "Auth: rotate API keys without downtime by issuing overlapping…",   meta: ["docs", "auth", "guide"], dims: [42, 18, 64, 28, 84, 12, 92, 41, 38, 22, 64, 18, 24, 84, 41, 12], upserted: "1h",  queried: "now" },
-  { id: "v_8nR2TqWfPa",  text: "Ratelimit policies — token bucket vs fixed window. When to use…",  meta: ["docs", "ratelimit"],     dims: [18, 64, 28, 12, 84, 22, 38, 92, 12, 64, 28, 14, 84, 32, 18, 64], upserted: "3h",  queried: "12s" },
-  { id: "v_3pLm7zJaQ4",  text: "Identity model — keys are scoped to identities. Bind metadata at…", meta: ["docs", "identity"],     dims: [28, 18, 12, 84, 64, 22, 38, 12, 38, 64, 18, 14, 32, 18, 64, 22], upserted: "8h",  queried: "1m" },
-  { id: "v_9wQv2pLmKj",  text: "Webhook retries — exponential backoff up to 24 hours. Verify with…", meta: ["docs", "webhooks"],    dims: [64, 28, 38, 22, 12, 18, 84, 64, 22, 14, 32, 18, 84, 22, 12, 64], upserted: "12h", queried: "8m" },
-  { id: "v_2bVnPlKj4t",  text: "SDKs · TypeScript — install with npm i @unkey/api. Verify in…",     meta: ["docs", "sdk", "ts"],    dims: [12, 38, 18, 64, 28, 22, 14, 92, 38, 18, 84, 32, 22, 64, 28, 14], upserted: "1d",  queried: "12m" },
-  { id: "v_5xYqWp4Ns",   text: "Migrating from Auth0 — equivalency table for keys, identities, and…", meta: ["docs", "migration"],   dims: [38, 22, 12, 18, 84, 64, 28, 22, 84, 64, 22, 18, 12, 28, 84, 38], upserted: "2d",  queried: "32m" },
-  { id: "v_7zJmRb1xYq",  text: "Self-hosted runbook — provision AWS, Cloudflare DNS, and…",          meta: ["docs", "ops"],         dims: [22, 12, 84, 18, 64, 28, 38, 14, 22, 12, 64, 28, 84, 18, 12, 38], upserted: "3d",  queried: "1h" },
-  { id: "v_6kGhFs2rPx",  text: "Audit log schema — events emitted on key creation, verification…",   meta: ["docs", "audit"],       dims: [64, 28, 22, 38, 18, 12, 64, 22, 38, 84, 22, 12, 18, 64, 28, 22], upserted: "4d",  queried: "2h" },
-  { id: "v_1aBcDeFgHi",  text: "Bring-your-own KMS — encrypt key material with customer keys via…", meta: ["docs", "security"],     dims: [18, 38, 22, 12, 64, 84, 22, 28, 18, 14, 32, 38, 22, 12, 18, 84], upserted: "5d",  queried: "4h" },
-  { id: "v_old_test_42", text: "Deprecated — old verifyKey signature. See v2 docs for replacement.", meta: ["deprecated"],           dims: [22, 12, 18, 12, 22, 12, 18, 14, 22, 12, 18, 14, 22, 12, 18, 14], upserted: "12d", queried: "—" },
-  { id: "v_4mKfJa6Bv2x", text: "Cost optimization · cache verifications and tune ratelimits…",       meta: ["docs", "guide"],       dims: [38, 22, 12, 84, 64, 18, 22, 38, 64, 28, 22, 84, 18, 12, 38, 22], upserted: "8d",  queried: "8h" },
-  { id: "v_8tBxKn1jHs", text: "Roles & permissions — wildcards, RBAC, and the difference between…", meta: ["docs", "rbac"],         dims: [18, 84, 22, 38, 12, 22, 64, 28, 22, 18, 12, 38, 22, 14, 64, 28], upserted: "10d", queried: "1d" },
+  { id: "v_4xKfJa6Bv2",  text: "Auth: rotate API keys without downtime by issuing overlapping…",   meta: ["docs", "auth"],     queried: "now" },
+  { id: "v_8nR2TqWfPa",  text: "Ratelimit policies — token bucket vs fixed window. When to use…",  meta: ["docs", "ratelimit"], queried: "12s" },
+  { id: "v_3pLm7zJaQ4",  text: "Identity model — keys are scoped to identities. Bind metadata at…", meta: ["docs", "identity"], queried: "1m" },
+  { id: "v_9wQv2pLmKj",  text: "Webhook retries — exponential backoff up to 24 hours. Verify with…", meta: ["docs", "webhooks"], queried: "8m" },
+  { id: "v_2bVnPlKj4t",  text: "SDKs · TypeScript — install with npm i @unkey/api. Verify in…",     meta: ["docs", "sdk"],      queried: "12m" },
+  { id: "v_5xYqWp4Ns",   text: "Migrating from Auth0 — equivalency table for keys, identities, and…", meta: ["docs", "migration"], queried: "32m" },
+  { id: "v_7zJmRb1xYq",  text: "Self-hosted runbook — provision AWS, Cloudflare DNS, and…",          meta: ["docs", "ops"],      queried: "1h" },
+  { id: "v_6kGhFs2rPx",  text: "Audit log schema — events emitted on key creation, verification…",   meta: ["docs", "audit"],    queried: "2h" },
+  { id: "v_1aBcDeFgHi",  text: "Bring-your-own KMS — encrypt key material with customer keys via…", meta: ["docs", "security"],  queried: "4h" },
+  { id: "v_old_test_42", text: "Deprecated — old verifyKey signature. See v2 docs for replacement.", meta: ["deprecated"],       queried: "—" },
 ];
 
 function SampleVectors() {
   return (
-    <div className="border-b border-line">
-      <div className="flex items-center gap-2.5 border-b border-line px-5 py-3">
-        <span className="text-[13px] font-medium">Sample vectors</span>
-        <span className="font-mono text-[11px] text-fg-muted">12 of {1_842_184} · sorted by last queried</span>
-        <div className="ml-auto flex max-w-[260px] items-center gap-2 rounded-md border border-line-strong bg-surface px-2.5 py-1 text-xs text-fg-muted">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-fg-dim"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-          <span className="truncate">filter · meta.tag</span>
+    <div className="flex flex-col gap-4">
+      <div className="flex items-baseline justify-between">
+        <h3 className="text-[16px] font-medium tracking-tight">Sample vectors</h3>
+        <span className="font-mono text-[11px] text-fg-dim">
+          10 of <span className="mono-num">1,842,184</span> · last queried
+        </span>
+      </div>
+      <div className="overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="grid grid-cols-[160px_1fr_120px_70px] gap-4 border-b border-line px-5 py-3 font-mono text-[11px] uppercase tracking-wider text-fg-dim">
+          <span>Id</span>
+          <span>Text</span>
+          <span>Metadata</span>
+          <span className="text-right">Queried</span>
         </div>
-      </div>
-      <div className="grid grid-cols-[140px_1.4fr_1fr_140px_70px_70px] gap-3 border-b border-line bg-surface-2 px-4 py-1.5 font-mono text-[10px] uppercase tracking-wider text-fg-dim">
-        <span>id</span>
-        <span>text preview</span>
-        <span>dims · first 16</span>
-        <span>metadata</span>
-        <span className="text-right">upserted</span>
-        <span className="text-right">queried</span>
-      </div>
-      <div className="max-h-[320px] overflow-y-auto">
         {SAMPLES.map((s) => (
-          <div key={s.id} className="grid grid-cols-[140px_1.4fr_1fr_140px_70px_70px] items-center gap-3 border-t border-line px-4 py-1.5 font-mono text-[11px] hover:bg-surface-2">
-            <span className="truncate text-fg">{s.id}</span>
-            <span className="truncate text-fg-muted">{s.text}</span>
-            <span className="flex h-5 items-end gap-px">
-              {s.dims.map((d, i) => (
-                <span key={i} className="block w-[3px] bg-cyan/60" style={{ height: `${d}%` }} />
-              ))}
-            </span>
+          <div
+            key={s.id}
+            className="grid grid-cols-[160px_1fr_120px_70px] items-center gap-4 border-t border-line px-5 py-3 hover:bg-surface-2"
+          >
+            <span className="truncate font-mono text-[12px] text-fg">{s.id}</span>
+            <span className="truncate text-[13px] text-fg-muted">{s.text}</span>
             <span className="flex flex-wrap gap-1">
               {s.meta.map((m) => (
-                <span key={m} className="rounded border border-line-strong bg-surface-2 px-1 py-px text-[9px] uppercase tracking-wider text-fg-muted">{m}</span>
+                <span
+                  key={m}
+                  className="rounded border border-line-strong bg-surface-2 px-1.5 py-px font-mono text-[10px] text-fg-muted"
+                >
+                  {m}
+                </span>
               ))}
             </span>
-            <span className="text-right text-fg-dim">{s.upserted}</span>
-            <span className="text-right text-fg-dim">{s.queried}</span>
+            <span className="text-right font-mono text-[11px] text-fg-dim">{s.queried}</span>
           </div>
         ))}
       </div>
@@ -290,223 +347,250 @@ function SampleVectors() {
 
 function QueryPlayground() {
   const results = [
-    { id: "v_4xKfJa6Bv2", score: 0.942, text: "Auth: rotate API keys without downtime by issuing overlapping…", meta: ["docs", "auth", "guide"] },
-    { id: "v_3pLm7zJaQ4", score: 0.881, text: "Identity model — keys are scoped to identities. Bind metadata at…", meta: ["docs", "identity"] },
-    { id: "v_2bVnPlKj4t", score: 0.842, text: "SDKs · TypeScript — install with npm i @unkey/api. Verify in…", meta: ["docs", "sdk", "ts"] },
-    { id: "v_8tBxKn1jHs", score: 0.821, text: "Roles & permissions — wildcards, RBAC, and the difference between…", meta: ["docs", "rbac"] },
-    { id: "v_7zJmRb1xYq", score: 0.802, text: "Self-hosted runbook — provision AWS, Cloudflare DNS, and…", meta: ["docs", "ops"] },
+    { id: "v_4xKfJa6Bv2", score: 0.942, text: "Auth: rotate API keys without downtime by issuing overlapping…" },
+    { id: "v_3pLm7zJaQ4", score: 0.881, text: "Identity model — keys are scoped to identities. Bind metadata at…" },
+    { id: "v_2bVnPlKj4t", score: 0.842, text: "SDKs · TypeScript — install with npm i @unkey/api. Verify in…" },
+    { id: "v_8tBxKn1jHs", score: 0.821, text: "Roles & permissions — wildcards, RBAC, and the difference between…" },
+    { id: "v_7zJmRb1xYq", score: 0.802, text: "Self-hosted runbook — provision AWS, Cloudflare DNS, and…" },
   ];
   return (
-    <div>
-      <div className="flex items-center gap-2.5 border-b border-line px-5 py-3">
-        <span className="text-[13px] font-medium">Query playground</span>
-        <span className="font-mono text-[10px] text-fg-dim">live · billed at $0.0001/q</span>
-        <span className="ml-auto font-mono text-[10px] text-fg-dim">last query · 12ms · 5 results</span>
+    <div className="flex flex-col gap-4">
+      <div className="flex items-baseline justify-between">
+        <h3 className="text-[16px] font-medium tracking-tight">Query playground</h3>
+        <span className="font-mono text-[11px] text-fg-dim">
+          last query · <span className="mono-num text-fg">12ms</span> · 5 results
+        </span>
       </div>
 
-      <div className="grid grid-cols-[1fr_140px_140px_90px] gap-2 border-b border-line bg-surface-2 px-4 py-3">
-        <input
-          type="text"
-          defaultValue="how do I rotate keys without downtime?"
-          className="rounded-md border border-line-strong bg-surface px-3 py-1.5 font-mono text-[11px] text-fg outline-none focus:border-cyan/50"
-          placeholder="search for..."
-        />
-        <div className="flex items-center gap-2 rounded-md border border-line-strong bg-surface px-3 py-1.5 font-mono text-[11px] text-fg-muted">
-          <span className="text-fg-dim">k</span>
-          <input type="range" min={5} max={100} defaultValue={5} className="flex-1 accent-cyan" />
-          <span className="mono-num text-fg">5</span>
+      <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_140px_120px]">
+          <input
+            type="text"
+            defaultValue="how do I rotate keys without downtime?"
+            className="rounded-md border border-line-strong bg-canvas px-3 py-2 font-mono text-[12px] text-fg outline-none focus:border-cyan/50"
+            placeholder="search for..."
+          />
+          <div className="flex items-center gap-2 rounded-md border border-line-strong bg-canvas px-3 py-2 font-mono text-[12px] text-fg-muted">
+            <span className="text-fg-dim">k</span>
+            <input type="range" min={5} max={100} defaultValue={5} className="flex-1 accent-cyan" />
+            <span className="mono-num text-fg">5</span>
+          </div>
+          <button className="rounded-md border border-cyan/40 bg-cyan/[0.06] px-3 py-2 text-[13px] font-semibold text-cyan hover:bg-cyan/[0.10]">
+            Search
+          </button>
         </div>
-        <input
-          type="text"
-          defaultValue="meta.tag IN ['docs']"
-          className="rounded-md border border-line-strong bg-surface px-3 py-1.5 font-mono text-[10px] text-fg-muted outline-none focus:border-cyan/50"
-          placeholder="filter expr"
-        />
-        <button className="rounded-md border border-cyan/40 bg-cyan/[0.06] px-3 py-1.5 text-[12px] font-semibold text-cyan hover:bg-cyan/[0.10]">
-          Search
-        </button>
+        <div className="font-mono text-[11px] text-fg-dim">
+          filter · <span className="text-fg-muted">meta.tag IN ['docs']</span>
+        </div>
       </div>
 
-      <div className="grid grid-cols-[60px_140px_1.5fr_140px] gap-3 border-b border-line bg-surface px-4 py-1.5 font-mono text-[10px] uppercase tracking-wider text-fg-dim">
-        <span className="text-right">score</span>
-        <span>id</span>
-        <span>text</span>
-        <span>metadata</span>
-      </div>
-      {results.map((r, i) => (
-        <div key={r.id} className="grid grid-cols-[60px_140px_1.5fr_140px] items-center gap-3 border-t border-line px-4 py-2 font-mono text-[11px] hover:bg-surface-2">
-          <span className={`mono-num text-right ${i === 0 ? "text-cyan" : "text-fg-muted"}`}>{r.score.toFixed(3)}</span>
-          <span className="truncate text-fg">{r.id}</span>
-          <span className="truncate text-fg-muted">{r.text}</span>
-          <span className="flex flex-wrap gap-1">
-            {r.meta.map((m) => (
-              <span key={m} className="rounded border border-line-strong bg-surface-2 px-1 py-px text-[9px] uppercase tracking-wider text-fg-muted">{m}</span>
-            ))}
-          </span>
+      <div className="overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="grid grid-cols-[60px_160px_1fr] gap-4 border-b border-line px-5 py-3 font-mono text-[11px] uppercase tracking-wider text-fg-dim">
+          <span className="text-right">Score</span>
+          <span>Id</span>
+          <span>Text</span>
         </div>
-      ))}
-      <div className="border-t border-line bg-surface-2 px-5 py-2 font-mono text-[10px] text-fg-muted">
-        latency · <span className="mono-num text-fg">11.8ms</span> · scanned <span className="mono-num text-fg">12.4k</span> candidates · returned 5 / 1.8M
+        {results.map((r, i) => (
+          <div
+            key={r.id}
+            className="grid grid-cols-[60px_160px_1fr] items-center gap-4 border-t border-line px-5 py-3 hover:bg-surface-2"
+          >
+            <span
+              className={`mono-num text-right text-[13px] ${
+                i === 0 ? "text-cyan" : "text-fg-muted"
+              }`}
+            >
+              {r.score.toFixed(3)}
+            </span>
+            <span className="truncate font-mono text-[12px] text-fg">{r.id}</span>
+            <span className="truncate text-[13px] text-fg-muted">{r.text}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="font-mono text-[11px] text-fg-dim">
+        latency <span className="mono-num text-fg">11.8ms</span> · scanned{" "}
+        <span className="mono-num text-fg">12.4k</span> candidates · returned 5 of 1.8M
       </div>
     </div>
   );
 }
 
+/* =========================================================================
+   SIDE PANEL
+   ========================================================================= */
+
 function IndexSide() {
   return (
-    <aside className="flex flex-col gap-px bg-line">
-      <div className="bg-surface px-5 py-4">
-        <h4 className="mb-3 text-[12px] font-semibold">Performance · last 24h</h4>
-        <div className="space-y-3 font-mono text-[11px]">
-          <div>
-            <div className="mb-1 flex items-center justify-between">
-              <span className="text-fg-muted">p99 query latency</span>
-              <span className="mono-num text-green">11.8ms</span>
-            </div>
-            <svg className="h-7 w-full" viewBox="0 0 200 28" preserveAspectRatio="none">
-              <path d="M0,16 L20,15 L40,17 L60,16 L80,18 L100,16 L120,15 L140,17 L160,16 L180,15 L200,16" fill="none" stroke="var(--color-green)" strokeWidth="1.4" />
-            </svg>
+    <aside className="flex flex-col gap-10">
+      <SidePanel label="Performance">
+        <div className="flex flex-col gap-4 text-[13px]">
+          <PerfRow label="p99 latency" value="11.8ms" tone="green" />
+          <PerfRow label="p50 latency" value="4.2ms" tone="fg" />
+          <svg className="h-9 w-full" viewBox="0 0 200 28" preserveAspectRatio="none">
+            <path
+              d="M0,16 L20,15 L40,17 L60,16 L80,18 L100,16 L120,15 L140,17 L160,16 L180,15 L200,16"
+              fill="none"
+              stroke="var(--color-green)"
+              strokeWidth="1.4"
+            />
+          </svg>
+        </div>
+      </SidePanel>
+
+      <SidePanel label="Query mix">
+        <div className="flex flex-col gap-3 text-[13px]">
+          <div className="flex h-1.5 overflow-hidden rounded bg-surface-2">
+            <span className="bg-cyan" style={{ width: "62%" }} />
+            <span className="bg-fg-muted" style={{ width: "28%" }} />
+            <span className="bg-fg-dim" style={{ width: "10%" }} />
           </div>
-          <div>
-            <div className="mb-1 flex items-center justify-between">
-              <span className="text-fg-muted">p50 query latency</span>
-              <span className="mono-num text-fg">4.2ms</span>
-            </div>
-          </div>
-          <div className="border-t border-line pt-2">
-            <div className="mb-1 text-fg-muted">top filters used</div>
-            <div className="space-y-1">
-              {[
-                { f: "meta.tag IN ['docs']", n: 8412 },
-                { f: "meta.lang = 'en'", n: 4218 },
-                { f: "meta.tag = 'auth'", n: 1842 },
-              ].map((x) => (
-                <div key={x.f} className="flex items-center justify-between gap-2 text-[10px]">
-                  <span className="truncate text-fg">{x.f}</span>
-                  <span className="mono-num text-fg-dim">{x.n.toLocaleString()}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="border-t border-line pt-2">
-            <div className="mb-1 text-fg-muted">query types</div>
-            <div className="flex h-1.5 overflow-hidden rounded bg-surface-2">
-              <span className="bg-cyan" style={{ width: "62%" }} />
-              <span className="bg-fg-muted" style={{ width: "28%" }} />
-              <span className="bg-fg-dim" style={{ width: "10%" }} />
-            </div>
-            <div className="mt-1 flex items-center gap-3 text-[10px]">
-              <span><span className="text-cyan">semantic</span> 62%</span>
-              <span><span className="text-fg-muted">hybrid</span> 28%</span>
-              <span><span className="text-fg-dim">keyword</span> 10%</span>
-            </div>
+          <div className="flex flex-col gap-1.5 font-mono text-[12px]">
+            <MixRow color="text-cyan" label="semantic" value="62%" />
+            <MixRow color="text-fg-muted" label="hybrid" value="28%" />
+            <MixRow color="text-fg-dim" label="keyword" value="10%" />
           </div>
         </div>
-      </div>
+      </SidePanel>
 
-      <div className="bg-surface px-5 py-4">
-        <h4 className="mb-3 text-[12px] font-semibold">Hybrid search</h4>
-        <div className="space-y-3 font-mono text-[11px]">
-          <div>
-            <div className="mb-1 flex items-center justify-between">
-              <span className="text-fg-muted">BM25 weight</span>
-              <span className="mono-num text-fg">0.40</span>
-            </div>
-            <input type="range" min={0} max={100} defaultValue={40} className="w-full accent-cyan" />
-          </div>
-          <div>
-            <div className="mb-1 flex items-center justify-between">
-              <span className="text-fg-muted">dense weight</span>
-              <span className="mono-num text-fg">0.60</span>
-            </div>
-            <input type="range" min={0} max={100} defaultValue={60} className="w-full accent-cyan" />
-          </div>
-          <div className="border-t border-line pt-2 text-[10px] text-fg-dim">
+      <SidePanel label="Hybrid search">
+        <div className="flex flex-col gap-4 text-[13px]">
+          <Slider label="BM25 weight" value="0.40" defaultValue={40} />
+          <Slider label="Dense weight" value="0.60" defaultValue={60} />
+          <div className="font-mono text-[11px] text-fg-dim">
             ranker · reciprocal-rank-fusion · k=60
           </div>
         </div>
-      </div>
+      </SidePanel>
 
-      <div className="bg-surface px-5 py-4">
-        <h4 className="mb-3 text-[12px] font-semibold">Sharding</h4>
-        <div className="space-y-1.5 font-mono text-[11px]">
+      <SidePanel label="Sharding">
+        <div className="flex flex-col gap-2 text-[13px]">
           <Setting k="Shards" v="8" />
           <Setting k="Replicas" v="2 per shard" />
-          <Setting k="Regions" v="iad1 (primary) · lhr1" />
+          <Setting k="Regions" v="iad1 (primary), lhr1" />
           <Setting k="Strategy" v="hash · vector_id" />
         </div>
-      </div>
+      </SidePanel>
 
-      <div className="bg-surface px-5 py-4">
-        <h4 className="mb-3 text-[12px] font-semibold">Imports · recent</h4>
-        <div className="space-y-1.5 font-mono text-[11px]">
+      <SidePanel label="Top filters">
+        <div className="flex flex-col gap-2 font-mono text-[12px]">
+          {[
+            { f: "meta.tag IN ['docs']", n: 8412 },
+            { f: "meta.lang = 'en'", n: 4218 },
+            { f: "meta.tag = 'auth'", n: 1842 },
+          ].map((x) => (
+            <div key={x.f} className="flex items-center justify-between gap-3">
+              <span className="truncate text-fg">{x.f}</span>
+              <span className="mono-num text-fg-dim">{x.n.toLocaleString()}</span>
+            </div>
+          ))}
+        </div>
+      </SidePanel>
+
+      <SidePanel label="Recent imports">
+        <div className="flex flex-col gap-3 font-mono text-[12px]">
           {[
             { src: "s3://docs-export/2026-04-29.jsonl", n: "412k", dur: "8m 12s" },
             { src: "postgres://primary/articles", n: "84k", dur: "2m 41s" },
             { src: "api · /v1/upsert", n: "12k", dur: "ongoing" },
             { src: "huggingface://docs-corpus", n: "182k", dur: "12m 22s" },
           ].map((b) => (
-            <div key={b.src} className="rounded border border-line bg-surface-2 px-2.5 py-1.5">
+            <div key={b.src} className="flex flex-col gap-1">
               <div className="truncate text-fg">{b.src}</div>
-              <div className="mt-0.5 flex items-center justify-between text-[10px] text-fg-dim">
-                <span><span className="mono-num text-fg-muted">{b.n}</span> rows</span>
+              <div className="flex items-center justify-between text-[11px] text-fg-dim">
+                <span>
+                  <span className="mono-num text-fg-muted">{b.n}</span> rows
+                </span>
                 <span>{b.dur}</span>
               </div>
             </div>
           ))}
         </div>
-      </div>
+      </SidePanel>
 
-      <div className="bg-surface px-5 py-4">
-        <h4 className="mb-3 text-[12px] font-semibold">Reindex</h4>
-        <div className="font-mono text-[10px] text-fg-muted">
-          last reindex · <span className="text-fg">3d 4h ago</span>
+      <SidePanel label="Reindex">
+        <div className="flex flex-col gap-3 text-[13px]">
+          <p className="font-mono text-[12px] text-fg-muted">
+            last reindex · <span className="text-fg">3d 4h ago</span>
+          </p>
+          <p className="text-[13px] leading-relaxed text-fg-dim">
+            Will rebuild the HNSW graph. Estimated 18 minutes at the current size.
+          </p>
+          <button className="self-start rounded-md border border-line-strong bg-surface px-3 py-2 text-[13px] text-fg-muted hover:bg-surface-2">
+            Trigger reindex
+          </button>
         </div>
-        <div className="mt-1 font-mono text-[10px] text-fg-dim">
-          will rebuild HNSW graph · estimated 18m at current size
-        </div>
-        <button className="mt-3 w-full rounded-md border border-line-strong bg-surface-2 py-1.5 text-[11px] text-fg-muted hover:bg-line">
-          Trigger reindex
-        </button>
-      </div>
+      </SidePanel>
     </aside>
+  );
+}
+
+function SidePanel({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <Eyebrow>{label}</Eyebrow>
+      {children}
+    </div>
+  );
+}
+
+function PerfRow({ label, value, tone }: { label: string; value: string; tone: "green" | "fg" }) {
+  return (
+    <div className="flex items-baseline justify-between">
+      <span className="text-fg-muted">{label}</span>
+      <span className={`mono-num text-[16px] ${tone === "green" ? "text-green" : "text-fg"}`}>
+        {value}
+      </span>
+    </div>
+  );
+}
+
+function MixRow({ color, label, value }: { color: string; label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between">
+      <span className={color}>{label}</span>
+      <span className="mono-num text-fg">{value}</span>
+    </div>
+  );
+}
+
+function Slider({
+  label,
+  value,
+  defaultValue,
+}: {
+  label: string;
+  value: string;
+  defaultValue: number;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between">
+        <span className="text-fg-muted">{label}</span>
+        <span className="mono-num text-fg">{value}</span>
+      </div>
+      <input type="range" min={0} max={100} defaultValue={defaultValue} className="w-full accent-cyan" />
+    </div>
   );
 }
 
 function Setting({ k, v }: { k: string; v: string }) {
   return (
-    <div className="flex items-center justify-between">
+    <div className="flex items-baseline justify-between gap-4">
       <span className="text-fg-muted">{k}</span>
-      <span className="text-fg">{v}</span>
+      <span className="text-right text-fg">{v}</span>
     </div>
   );
 }
 
 /* =========================================================================
-   MODEL RECOMMENDATIONS
+   PRIMITIVES
    ========================================================================= */
 
-function ModelRecommendations() {
+function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <section className="mb-4 overflow-hidden rounded-xl border border-cyan/20 bg-cyan/[0.03] px-5 py-4">
-      <div className="flex items-center gap-3">
-        <span className="flex size-7 items-center justify-center rounded-md border border-cyan/40 bg-cyan/[0.06]">
-          <span className="font-mono text-xs text-cyan">↑</span>
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span className="text-[13px] font-medium">Switch <code className="font-mono text-cyan">audit-anomaly-detection</code> from <span className="text-fg-muted">ada-002</span> to <span className="text-cyan">voyage-3</span></span>
-            <span className="rounded-full border border-cyan/30 bg-cyan/[0.04] px-2 py-px font-mono text-[9px] uppercase tracking-wider text-cyan">recommendation</span>
-          </div>
-          <div className="mt-1 font-mono text-[11px] text-fg-muted">
-            <strong className="text-cyan">+23%</strong> retrieval@10 on your benchmark · <strong className="text-fg">−42% storage</strong> (1024d vs 1536d) · est. <strong className="text-fg">$84/mo</strong> savings
-          </div>
-        </div>
-        <div className="flex shrink-0 gap-2">
-          <button className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-[11px] font-medium hover:bg-surface-2">Dismiss</button>
-          <button className="rounded-md border border-cyan/40 bg-cyan/[0.06] px-3 py-1.5 text-[11px] font-semibold text-cyan hover:bg-cyan/[0.10]">Plan migration →</button>
-        </div>
-      </div>
-    </section>
+    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-fg-dim">
+      {children}
+    </span>
   );
 }

@@ -6,93 +6,85 @@ export const Route = createFileRoute("/v2/webhooks")({
 
 function WebhooksList() {
   return (
-    <>
+    <div className="space-y-14 pb-20">
       <Header />
+      <Insight />
       <Stats />
-      <FilterBar />
-      <EndpointsTable />
-      <DeliveryFooter />
-    </>
+      <Endpoints />
+      <RecentDeliveries />
+    </div>
   );
 }
 
 function Header() {
   return (
-    <section className="mb-5 flex items-end justify-between border-b border-line pb-5">
-      <div>
-        <div className="mb-1.5 flex items-center gap-2 text-xs text-fg-muted">
-          <Link to="/v2">Workspace</Link>
-          <span className="text-fg-dim">/</span>
-          <span className="text-fg">Webhooks</span>
+    <section className="pt-2">
+      <div className="mb-6 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-fg-dim">
+        <Link to="/v2" className="hover:text-fg">Workspace</Link>
+        <span>/</span>
+        <span className="text-fg-muted">Webhooks</span>
+      </div>
+      <div className="flex items-start justify-between gap-8">
+        <div className="max-w-2xl">
+          <h1 className="text-[36px] font-semibold leading-[1.05] tracking-tighter">Webhooks</h1>
+          <p className="mt-3 text-[17px] leading-snug text-fg-muted">
+            Outbound event delivery for your workspace — seven endpoints fan out key, identity, and gateway events to downstream systems.
+          </p>
         </div>
-        <h1 className="text-[28px] font-semibold leading-[1.1] tracking-tighter">Webhooks</h1>
-        <div className="mt-1.5 text-xs text-fg-muted">
-          <strong className="text-fg">7 endpoints</strong>{" "}
-          (<span className="text-green">5 active</span>, <span className="text-amber">1 failing</span>, 1 paused)
-          {" · "}delivery rate <strong className="text-fg">99.84%</strong> over 24h
-          {" · "}retry queue <span className="font-mono text-amber">28 pending</span>
+        <div className="flex shrink-0 items-center gap-2">
+          <button className="rounded-md px-3 py-2 text-[13px] text-fg-muted hover:text-fg">Export deliveries</button>
+          <button className="rounded-md px-3 py-2 text-[13px] text-fg-muted hover:text-fg">Docs</button>
+          <button className="rounded-md bg-fg px-4 py-2 text-[13px] font-semibold text-canvas hover:bg-fg/90">New endpoint</button>
         </div>
       </div>
-      <div className="flex shrink-0 gap-2">
-        <button className="rounded-md border border-line-strong bg-surface px-3 py-2 text-[13px] font-medium hover:bg-surface-2">⤓ Export deliveries</button>
-        <button className="rounded-md border border-line-strong bg-surface px-3 py-2 text-[13px] font-medium hover:bg-surface-2">📖 Docs</button>
-        <button className="rounded-md border border-fg bg-fg px-3.5 py-2 text-[13px] font-semibold text-canvas hover:bg-fg/90">+ New endpoint</button>
+    </section>
+  );
+}
+
+function Insight() {
+  return (
+    <section>
+      <div className="font-mono text-[11px] uppercase tracking-wider text-fg-dim">Today</div>
+      <div className="mt-4 flex items-baseline gap-3">
+        <span className="size-2.5 shrink-0 translate-y-[-4px] rounded-full bg-amber" />
+        <h2 className="text-[28px] font-semibold leading-[1.1] tracking-tight">
+          One endpoint is failing.
+        </h2>
       </div>
+      <p className="ml-[22px] mt-2 max-w-2xl text-[15px] leading-relaxed text-fg-muted">
+        <span className="font-mono text-fg">midday-slack-alerts</span> dropped to{" "}
+        <span className="text-amber">92.1%</span> success over the last 24h, driving 28 deliveries
+        into the retry queue. Workspace-wide delivery rate still holds at{" "}
+        <span className="text-fg">99.84%</span>.
+      </p>
     </section>
   );
 }
 
 function Stats() {
   const k = [
-    { lbl: "Endpoints", v: "7", delta: "5 active · 1 failing", spark: "M0,18 L20,17 L40,16 L60,15 L80,15" },
-    { lbl: "Deliveries · 24h", v: "184k", delta: "↑ 12% vs prev 24h", up: true, spark: "M0,22 L20,18 L40,15 L60,11 L80,7" },
-    { lbl: "Failed · 24h", v: "294", delta: "0.16% failure rate", color: "red" as const, spark: "M0,18 L20,16 L40,14 L60,18 L80,22" },
-    { lbl: "p99 latency", v: "412", unit: "ms", delta: "across all endpoints", spark: "M0,14 L20,12 L40,15 L60,11 L80,13" },
+    { lbl: "Deliveries · 24h", v: "184k", sub: "↑ 12% vs prev 24h", tone: "up" as const },
+    { lbl: "Failure rate · 24h", v: "0.16", unit: "%", sub: "294 failed of 184k", tone: "neutral" as const },
+    { lbl: "p99 latency", v: "412", unit: "ms", sub: "across all endpoints", tone: "neutral" as const },
   ];
   return (
-    <section className="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-4">
-      {k.map((x) => (
-        <div key={x.lbl} className="relative bg-surface px-5 py-4">
-          <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-fg-muted">{x.lbl}</div>
-          <div className={`mono-num mt-1.5 text-[24px] font-semibold tracking-tighter ${x.color === "red" ? "text-red" : ""}`}>
-            {x.v}{x.unit && <span className="ml-px text-[12px] font-normal text-fg-muted">{x.unit}</span>}
+    <section>
+      <div className="mb-6 font-mono text-[11px] uppercase tracking-wider text-fg-dim">Throughput</div>
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
+        {k.map((x) => (
+          <div key={x.lbl}>
+            <div className="font-mono text-[11px] uppercase tracking-wider text-fg-dim">{x.lbl}</div>
+            <div className="mono-num mt-3 text-[36px] font-semibold leading-none tracking-tighter">
+              {x.v}
+              {x.unit && <span className="ml-1 text-[18px] font-normal text-fg-muted">{x.unit}</span>}
+            </div>
+            <div className={`mono-num mt-3 text-[13px] ${x.tone === "up" ? "text-green" : "text-fg-muted"}`}>
+              {x.sub}
+            </div>
           </div>
-          <div className={`mono-num mt-0.5 text-[11px] ${x.up ? "text-green" : x.color === "red" ? "text-red" : "text-fg-muted"}`}>{x.delta}</div>
-          <svg className="absolute bottom-3 right-3.5 h-6 w-16" viewBox="0 0 80 22"><path d={x.spark} fill="none" stroke={x.color === "red" ? "var(--color-red)" : "var(--color-fg-dim)"} strokeWidth="1.4" /></svg>
-        </div>
-      ))}
-    </section>
-  );
-}
-
-function FilterBar() {
-  return (
-    <div className="mb-4 flex flex-wrap items-center gap-2.5">
-      <div className="flex gap-1 rounded-md border border-line-strong bg-surface p-[3px]">
-        {[["All", "7", true], ["Active", "5"], ["Failing", "1"], ["Paused", "1"]].map(([l, n, a]) => (
-          <a key={l as string} href="#" className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium ${a ? "bg-surface-2 text-fg" : "text-fg-muted hover:text-fg"}`}>
-            {l}<span className="font-mono text-[10px] text-fg-dim">{n}</span>
-          </a>
         ))}
       </div>
-      <div className="flex max-w-[420px] flex-1 items-center gap-2 rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs text-fg-muted">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-fg-dim"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-        Search by URL, name, or signing secret prefix
-        <kbd className="ml-auto rounded border border-line-strong px-1.5 py-px font-mono text-[10px] text-fg-dim">/</kbd>
-      </div>
-      <select className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs text-fg-muted hover:bg-surface-2">
-        <option>Any event</option>
-        <option>key.created</option>
-        <option>key.revoked</option>
-        <option>key.verified</option>
-        <option>ratelimit.exceeded</option>
-        <option>identity.quota_warn</option>
-        <option>deployment.ready</option>
-        <option>gateway.rule.matched</option>
-      </select>
-      <a href="#" className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs hover:bg-surface-2">Last delivery</a>
-      <a href="#" className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs hover:bg-surface-2">⚙ Bulk</a>
-    </div>
+    </section>
   );
 }
 
@@ -209,91 +201,100 @@ const ENDPOINTS: Endpoint[] = [
   },
 ];
 
-function EndpointsTable() {
+function Endpoints() {
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="grid grid-cols-[40px_1fr_180px_120px_110px_120px_90px] gap-3 border-b border-line bg-surface-2 px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-fg-muted">
-        <span><input type="checkbox" className="size-3.5 rounded border-line-strong" /></span>
-        <span>endpoint</span>
-        <span>signing secret</span>
-        <span>events</span>
-        <span>last delivery</span>
-        <span className="text-right">success · 24h</span>
-        <span className="text-right">status</span>
-      </div>
-      {ENDPOINTS.map((e) => <EndpointRow key={e.id} e={e} />)}
-      <div className="flex items-center justify-between border-t border-line bg-surface-2 px-5 py-3 text-xs text-fg-muted">
-        <span>Showing <strong className="text-fg">7</strong> of 7 endpoints</span>
-        <div className="flex items-center gap-2 font-mono text-[10px] text-fg-dim">
-          <span>HMAC-SHA256 · v1 signature scheme · 5min tolerance</span>
+    <section>
+      <div className="mb-6 flex items-end justify-between gap-6">
+        <div>
+          <div className="font-mono text-[11px] uppercase tracking-wider text-fg-dim">Endpoints</div>
+          <h3 className="mt-2 text-[18px] font-semibold tracking-tight">
+            7 endpoints
+            <span className="ml-3 text-[14px] font-normal text-fg-muted">
+              <span className="text-green">5 active</span>
+              <span className="mx-2 text-fg-dim">·</span>
+              <span className="text-amber">1 failing</span>
+              <span className="mx-2 text-fg-dim">·</span>
+              <span className="text-fg-muted">1 paused</span>
+            </span>
+          </h3>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="flex max-w-[320px] items-center gap-2 border-b border-line py-1.5 text-[13px] text-fg-muted">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-fg-dim"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+            <input placeholder="Search endpoints" className="w-full bg-transparent outline-none placeholder:text-fg-dim" />
+            <kbd className="rounded border border-line-strong px-1.5 py-px font-mono text-[10px] text-fg-dim">/</kbd>
+          </div>
         </div>
       </div>
-    </div>
+
+      <div className="grid grid-cols-[1fr_140px_120px_90px] gap-6 border-b border-line pb-3 font-mono text-[11px] uppercase tracking-wider text-fg-dim">
+        <span>Endpoint</span>
+        <span>Last delivery</span>
+        <span className="text-right">Success · 24h</span>
+        <span className="text-right">Status</span>
+      </div>
+      <div>
+        {ENDPOINTS.map((e) => <EndpointRow key={e.id} e={e} />)}
+      </div>
+      <div className="mt-6 font-mono text-[11px] text-fg-dim">
+        HMAC-SHA256 · v1 signature scheme · 5min tolerance
+      </div>
+    </section>
   );
 }
 
 function EndpointRow({ e }: { e: Endpoint }) {
   const statusCls =
     e.status === "active" ? "text-green" :
-    e.status === "failing" ? "text-red" :
+    e.status === "failing" ? "text-amber" :
     "text-fg-dim";
   const statusDot =
     e.status === "active" ? "bg-green" :
-    e.status === "failing" ? "bg-red" :
+    e.status === "failing" ? "bg-amber" :
     "bg-fg-dim";
   const successCls =
-    e.successRate >= 99 ? "text-fg-muted" :
+    e.successRate >= 99 ? "text-fg" :
     e.successRate >= 95 ? "text-amber" :
     "text-red";
-  const sparkCol =
-    e.successRate >= 99 ? "var(--color-fg-dim)" :
-    e.successRate >= 95 ? "var(--color-amber)" :
-    "var(--color-red)";
   return (
-    <Link to="/v2/webhook" className="grid grid-cols-[40px_1fr_180px_120px_110px_120px_90px] items-center gap-3 border-t border-line px-4 py-3 text-xs hover:bg-surface-2">
-      <input type="checkbox" className="size-3.5 rounded border-line-strong" onClick={(ev) => ev.stopPropagation()} />
+    <Link
+      to="/v2/webhook"
+      className="grid grid-cols-[1fr_140px_120px_90px] items-center gap-6 border-b border-line py-5 hover:bg-surface-2"
+    >
       <div className="min-w-0">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           {e.live && <span className="size-1.5 shrink-0 rounded-full bg-green ring-3 ring-green/15" />}
-          <span className="truncate text-[13px] font-medium text-fg">{e.name}</span>
-          <span className="font-mono text-[10px] text-fg-dim">{e.id}</span>
+          <span className="truncate text-[15px] font-medium text-fg">{e.name}</span>
+          <span className="font-mono text-[11px] text-fg-dim">{e.id}</span>
         </div>
-        <div className="mt-0.5 flex items-center gap-2">
-          <span className="truncate font-mono text-[11px] text-fg-muted">{e.url}</span>
+        <div className="mt-1.5 truncate font-mono text-[12px] text-fg-muted">{e.url}</div>
+        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[12px] text-fg-muted">
+          <span className="truncate text-fg-muted">{e.desc}</span>
         </div>
-        <div className="mt-0.5 truncate text-[11px] text-fg-dim">{e.desc}</div>
-      </div>
-      <div className="min-w-0">
-        <div className="font-mono text-[11px] text-fg">whsec_{e.id.slice(3, 9)}…</div>
-        <div className={`mt-0.5 font-mono text-[10px] ${e.secretAge > 90 ? "text-amber" : "text-fg-dim"}`}>
-          rotated {e.secretAge}d ago
-          {e.secretAge > 90 && <span className="ml-1">⚠</span>}
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          {e.events.slice(0, 2).map((ev) => (
+            <span key={ev} className="font-mono text-[11px] text-fg-dim">{ev}</span>
+          ))}
+          {e.totalEvents > 2 && (
+            <span className="font-mono text-[11px] text-fg-dim">+{e.totalEvents - 2} more</span>
+          )}
+          <span className="text-fg-dim">·</span>
+          <span className={`font-mono text-[11px] ${e.secretAge > 90 ? "text-amber" : "text-fg-dim"}`}>
+            secret rotated {e.secretAge}d ago
+          </span>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-1">
-        {e.events.slice(0, 2).map((ev) => (
-          <span key={ev} className="rounded border border-line-strong bg-surface-2 px-1.5 py-px font-mono text-[10px] text-fg-muted">{ev}</span>
-        ))}
-        {e.totalEvents > 2 && (
-          <span className="font-mono text-[10px] text-fg-dim">+{e.totalEvents - 2}</span>
-        )}
-      </div>
-      <span className="mono-num text-[11px] text-fg-muted">{e.lastDelivery}</span>
-      <div className="flex items-center justify-end gap-2">
-        <svg className="h-5 w-12" viewBox="0 0 80 22" preserveAspectRatio="none">
-          <path d={e.spark} fill="none" stroke={sparkCol} strokeWidth="1.4" />
-        </svg>
-        <span className={`mono-num text-right text-[11px] ${successCls}`}>{e.successRate}%</span>
-      </div>
-      <span className={`inline-flex items-center justify-end gap-1.5 font-mono text-[10px] uppercase tracking-wider ${statusCls}`}>
-        <span className={`size-1 rounded-full ${statusDot}`} />
+      <span className="mono-num text-[14px] text-fg-muted">{e.lastDelivery}</span>
+      <span className={`mono-num text-right text-[15px] font-medium ${successCls}`}>{e.successRate}%</span>
+      <span className={`inline-flex items-center justify-end gap-2 font-mono text-[11px] uppercase tracking-wider ${statusCls}`}>
+        <span className={`size-1.5 rounded-full ${statusDot}`} />
         {e.status}
       </span>
     </Link>
   );
 }
 
-function DeliveryFooter() {
+function RecentDeliveries() {
   const recent = [
     { ts: "10:42:18", ep: "production-billing-sync", evt: "key.revoked", code: 200, lat: "84ms", res: "ok" },
     { ts: "10:42:17", ep: "papermark-audit-export", evt: "key.verified", code: 202, lat: "112ms", res: "ok" },
@@ -305,32 +306,52 @@ function DeliveryFooter() {
     { ts: "10:42:08", ep: "dub-deployment-tracker", evt: "deployment.ready", code: 200, lat: "211ms", res: "ok" },
   ];
   return (
-    <div className="mt-4 overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex items-center gap-2.5 border-b border-line px-5 py-3">
-        <span className="relative flex size-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green opacity-60" />
-          <span className="relative inline-flex size-2 rounded-full bg-green" />
-        </span>
-        <span className="text-[13px] font-medium">Recent deliveries · workspace-wide</span>
-        <span className="font-mono text-[11px] text-fg-muted">tail · 184k/24h</span>
-        <Link to="/v2/logs" className="ml-auto text-xs text-fg-muted hover:text-fg">Open logs →</Link>
+    <section>
+      <div className="mb-6 flex items-end justify-between gap-6">
+        <div>
+          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-fg-dim">
+            <span className="relative flex size-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green opacity-60" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-green" />
+            </span>
+            Live tail
+          </div>
+          <h3 className="mt-2 text-[18px] font-semibold tracking-tight">Recent deliveries</h3>
+        </div>
+        <Link to="/v2/logs" className="text-[13px] text-fg-muted hover:text-fg">Open logs →</Link>
       </div>
-      <div className="grid grid-cols-[80px_1fr_180px_70px_70px_70px] gap-3 border-b border-line bg-surface-2 px-4 py-1.5 font-mono text-[10px] uppercase tracking-wider text-fg-dim">
-        <span>time</span><span>endpoint · event</span><span>type</span><span className="text-right">code</span><span className="text-right">lat</span><span className="text-right">result</span>
+
+      <div className="grid grid-cols-[90px_1fr_180px_60px_70px_70px] gap-4 border-b border-line pb-3 font-mono text-[11px] uppercase tracking-wider text-fg-dim">
+        <span>Time</span>
+        <span>Endpoint</span>
+        <span>Event</span>
+        <span className="text-right">Code</span>
+        <span className="text-right">Lat</span>
+        <span className="text-right">Result</span>
       </div>
       {recent.map((r, i) => {
-        const tone = r.res === "ok" ? "text-fg-muted" : r.res === "retry" ? "text-amber" : "text-red";
+        const tone =
+          r.res === "ok" ? "text-fg-muted" :
+          r.res === "retry" ? "text-amber" :
+          "text-red";
         return (
-          <Link key={i} to="/v2/webhook" className="grid grid-cols-[80px_1fr_180px_70px_70px_70px] items-center gap-3 border-t border-line px-4 py-1.5 font-mono text-[11px] hover:bg-surface-2">
+          <Link
+            key={i}
+            to="/v2/webhook"
+            className="grid grid-cols-[90px_1fr_180px_60px_70px_70px] items-center gap-4 border-b border-line py-3 font-mono text-[12px] hover:bg-surface-2"
+          >
             <span className="text-fg-dim">{r.ts}</span>
-            <span className="truncate text-fg">{r.ep}{r.attempt && <span className="ml-2 text-fg-dim">· attempt {r.attempt}</span>}</span>
+            <span className="truncate text-fg">
+              {r.ep}
+              {r.attempt && <span className="ml-2 text-fg-dim">attempt {r.attempt}</span>}
+            </span>
             <span className="truncate text-fg-muted">{r.evt}</span>
             <span className={`text-right ${tone}`}>{r.code}</span>
             <span className="text-right text-fg-muted">{r.lat}</span>
-            <span className={`text-right ${tone}`}>{r.res}</span>
+            <span className={`text-right uppercase tracking-wider ${tone}`}>{r.res}</span>
           </Link>
         );
       })}
-    </div>
+    </section>
   );
 }

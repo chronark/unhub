@@ -6,125 +6,168 @@ export const Route = createFileRoute("/v2/webhook")({
 
 function WebhookDetail() {
   return (
-    <>
+    <div className="flex flex-col gap-16 pb-24">
       <Header />
-      <Stats />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
-        <Main />
-        <Side />
-      </div>
-    </>
+      <Insight />
+      <HeadlineStats />
+      <Endpoints />
+      <SubscriptionsSection />
+      <DeliveriesSection />
+      <DeliveryDetailSection />
+      <ConfigSection />
+    </div>
+  );
+}
+
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mb-5 font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+      {children}
+    </div>
   );
 }
 
 function Header() {
   return (
-    <section className="mb-5 flex items-end justify-between border-b border-line pb-5">
-      <div className="min-w-0">
-        <div className="mb-1.5 flex items-center gap-2 text-xs text-fg-muted">
-          <Link to="/v2">Workspace</Link>
-          <span className="text-fg-dim">/</span>
-          <Link to="/v2/webhooks">Webhooks</Link>
-          <span className="text-fg-dim">/</span>
-          <span className="text-fg">production-billing-sync</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <h1 className="text-[24px] font-semibold leading-[1.1] tracking-tighter">production-billing-sync</h1>
-          <span className="size-2 rounded-full bg-green ring-3 ring-green/15" />
-          <span className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">live</span>
-          <span className="rounded border border-line-strong bg-surface-2 px-1.5 py-px font-mono text-[11px] text-fg-muted">wh_3xQv9LpZ8nFx72mV</span>
-        </div>
-        <div className="mt-2 flex max-w-[640px] items-center gap-2 rounded-md border border-line bg-surface-2 px-3 py-1.5">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-fg-dim">URL</span>
-          <code className="flex-1 truncate font-mono text-[11px] text-fg">https://api.fireworks.ai/unkey/webhooks</code>
-          <button className="text-fg-muted hover:text-fg" title="Copy URL">📋</button>
-          <button className="text-fg-muted hover:text-fg" title="Open">↗</button>
-        </div>
-        <div className="mt-1.5 flex max-w-[640px] items-center gap-2 rounded-md border border-line bg-surface-2 px-3 py-1.5">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-fg-dim">Secret</span>
-          <code className="flex-1 truncate font-mono text-[11px] text-fg">whsec_3xQv9L•••••••••••••••••••••••••</code>
-          <button className="text-fg-muted hover:text-fg" title="Reveal">👁</button>
-          <button className="text-fg-muted hover:text-fg" title="Copy">📋</button>
-          <span className="text-fg-dim">·</span>
-          <button className="font-mono text-[10px] uppercase tracking-wider text-amber hover:text-fg">Rotate</button>
-        </div>
+    <section className="pt-2">
+      <div className="mb-6 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-fg-muted">
+        <Link to="/v2" className="hover:text-fg">workspace</Link>
+        <span className="text-fg-dim">/</span>
+        <Link to="/v2/webhooks" className="hover:text-fg">webhooks</Link>
+        <span className="text-fg-dim">/</span>
+        <span className="text-fg">production-billing-sync</span>
       </div>
-      <div className="flex shrink-0 flex-col items-end gap-2">
-        <div className="flex gap-2">
-          <button className="rounded-md border border-line-strong bg-surface px-3 py-2 text-[13px] font-medium hover:bg-surface-2">⚙ Settings</button>
-          <button className="rounded-md border border-amber/40 bg-amber/[0.06] px-3 py-2 text-[13px] font-medium text-amber hover:bg-amber/15">⏸ Pause</button>
-          <button className="rounded-md border border-red/40 bg-red/[0.06] px-3 py-2 text-[13px] font-medium text-red hover:bg-red/15">Delete</button>
+
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="min-w-0">
+          <div className="mb-3 flex items-center gap-3">
+            <span className="size-2 rounded-full bg-green ring-4 ring-green/15" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-green">live</span>
+            <span className="text-fg-dim">·</span>
+            <span className="font-mono text-[12px] text-fg-muted">wh_3xQv9LpZ8nFx72mV</span>
+          </div>
+          <h1 className="text-[36px] font-semibold leading-[1.05] tracking-tighter">
+            production-billing-sync
+          </h1>
+          <p className="mt-3 max-w-[640px] text-[16px] leading-relaxed text-fg-muted">
+            Streams key, ratelimit, and identity events to Fireworks AI for billing reconciliation. Created Mar 12, 2026 by chronark.
+          </p>
         </div>
-        <div className="flex items-center gap-2 text-xs">
-          <span className="text-fg-muted">Status</span>
-          <button className="inline-flex items-center gap-1.5 rounded-full border border-green/30 bg-green/[0.05] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-green">
-            <span className="size-1 rounded-full bg-green" />
-            active
+
+        <div className="flex shrink-0 items-center gap-2">
+          <button className="rounded-md border border-line-strong bg-surface px-3.5 py-2 text-[13px] font-medium hover:bg-surface-2">
+            Settings
           </button>
-          <span className="text-fg-dim">/ paused</span>
+          <button className="rounded-md border border-amber/40 bg-amber/[0.06] px-3.5 py-2 text-[13px] font-medium text-amber hover:bg-amber/15">
+            Pause
+          </button>
+          <button className="rounded-md border border-red/40 bg-red/[0.06] px-3.5 py-2 text-[13px] font-medium text-red hover:bg-red/15">
+            Delete
+          </button>
         </div>
       </div>
     </section>
   );
 }
 
-function Stats() {
-  const k = [
-    { lbl: "Deliveries · 24h", v: "48,128", delta: "↑ 6% vs prev", up: true, spark: "M0,18 L20,16 L40,14 L60,10 L80,8" },
-    { lbl: "Success rate", v: "99.94", unit: "%", delta: "29 failed of 48k", up: true, spark: "M0,4 L20,4 L40,4 L60,4 L80,4" },
-    { lbl: "p99 latency", v: "412", unit: "ms", delta: "p50 84ms · p95 218ms", spark: "M0,14 L20,12 L40,15 L60,11 L80,13" },
-    { lbl: "Retries pending", v: "3", delta: "next attempt in 14s", color: "amber" as const, spark: "M0,16 L20,15 L40,12 L60,10 L80,8" },
-    { lbl: "Avg payload", v: "1.4", unit: "KB", delta: "max 12.8 KB", spark: "M0,15 L20,14 L40,13 L60,14 L80,12" },
+function Insight() {
+  return (
+    <section>
+      <Eyebrow>health · last 24h</Eyebrow>
+      <p className="max-w-[860px] text-[28px] font-medium leading-[1.25] tracking-tight">
+        <span className="text-fg">Healthy.</span>{" "}
+        <span className="text-fg-muted">
+          48,128 deliveries with{" "}
+          <span className="mono-num text-green">99.94%</span> success — comfortably above the{" "}
+          <span className="mono-num text-fg">99.5%</span> SLO. The last failure was{" "}
+          <span className="text-fg">14 minutes ago</span> and recovered after 2 retries.
+        </span>
+      </p>
+    </section>
+  );
+}
+
+function HeadlineStats() {
+  const stats = [
+    { lbl: "Deliveries", v: "48,128", sub: "↑ 6% vs prev 24h", tone: "green" as const },
+    { lbl: "Success rate", v: "99.94%", sub: "29 failed of 48,128", tone: "green" as const },
+    { lbl: "p99 latency", v: "412ms", sub: "p50 84ms · p95 218ms", tone: "neutral" as const },
   ];
   return (
-    <section className="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-5">
-      {k.map((x) => (
-        <div key={x.lbl} className="relative bg-surface px-5 py-4">
-          <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-fg-muted">{x.lbl}</div>
-          <div className={`mono-num mt-1.5 text-[24px] font-semibold tracking-tighter ${x.color === "amber" ? "text-amber" : ""}`}>
-            {x.v}{x.unit && <span className="ml-px text-[12px] font-normal text-fg-muted">{x.unit}</span>}
+    <section>
+      <Eyebrow>headline</Eyebrow>
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
+        {stats.map((s) => (
+          <div key={s.lbl}>
+            <div className="text-[14px] text-fg-muted">{s.lbl}</div>
+            <div className="mono-num mt-2 text-[36px] font-semibold leading-none tracking-tighter">
+              {s.v}
+            </div>
+            <div
+              className={`mono-num mt-3 text-[13px] ${s.tone === "green" ? "text-green" : "text-fg-muted"}`}
+            >
+              {s.sub}
+            </div>
           </div>
-          <div className={`mono-num mt-0.5 text-[11px] ${x.up ? "text-green" : x.color === "amber" ? "text-amber" : "text-fg-muted"}`}>{x.delta}</div>
-          <svg className="absolute bottom-3 right-3.5 h-6 w-16" viewBox="0 0 80 22"><path d={x.spark} fill="none" stroke={x.color === "amber" ? "var(--color-amber)" : "var(--color-fg-dim)"} strokeWidth="1.4" /></svg>
-        </div>
-      ))}
+        ))}
+      </div>
+      <div className="mt-10 flex flex-wrap gap-x-10 gap-y-3 border-t border-line pt-6 text-[13px]">
+        <Inline label="Retries pending" value="3" tone="amber" />
+        <Inline label="Next attempt" value="14s" />
+        <Inline label="Avg payload" value="1.4 KB" />
+        <Inline label="Max payload" value="12.8 KB" />
+        <Inline label="Last failure" value="14m ago" />
+        <Inline label="Last rotation" value="14d ago" />
+      </div>
     </section>
   );
 }
 
-function Main() {
+function Inline({ label, value, tone }: { label: string; value: string; tone?: "amber" }) {
   return (
-    <div className="flex flex-col gap-4">
-      <Tabs />
-      <Subscriptions />
-      <Deliveries />
-      <DeliveryDetail />
+    <div className="flex items-baseline gap-2">
+      <span className="text-fg-muted">{label}</span>
+      <span className={`mono-num font-medium ${tone === "amber" ? "text-amber" : "text-fg"}`}>
+        {value}
+      </span>
     </div>
   );
 }
 
-function Tabs() {
-  const tabs = [
-    ["Deliveries", "48,128", true],
-    ["Subscribed events", "6"],
-    ["Configuration"],
-    ["Logs"],
-    ["Replay"],
-  ] as const;
+function Endpoints() {
   return (
-    <div className="flex items-end gap-1 border-b border-line">
-      {tabs.map(([l, n, a]) => (
-        <a key={l} href="#" className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-[13px] ${a ? "border-fg font-medium text-fg" : "border-transparent text-fg-muted hover:text-fg"}`}>
-          {l}{n && <span className="font-mono text-[10px] text-fg-dim">{n}</span>}
-        </a>
-      ))}
-      <div className="ml-auto flex items-center gap-2 pb-2 text-[11px] text-fg-muted">
-        <span className="font-mono">last 24h</span>
-        <select className="rounded-md border border-line-strong bg-surface px-2 py-1 text-[11px]">
-          <option>1h</option><option>24h</option><option>7d</option><option>30d</option>
-        </select>
+    <section>
+      <Eyebrow>endpoint</Eyebrow>
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-4 border-b border-line pb-4">
+          <span className="w-16 font-mono text-[11px] uppercase tracking-wider text-fg-dim">URL</span>
+          <code className="flex-1 truncate font-mono text-[14px] text-fg">
+            https://api.fireworks.ai/unkey/webhooks
+          </code>
+          <button className="font-mono text-[11px] uppercase tracking-wider text-fg-muted hover:text-fg">
+            Copy
+          </button>
+          <button className="font-mono text-[11px] uppercase tracking-wider text-fg-muted hover:text-fg">
+            Open
+          </button>
+        </div>
+        <div className="flex items-center gap-4 pb-1">
+          <span className="w-16 font-mono text-[11px] uppercase tracking-wider text-fg-dim">Secret</span>
+          <code className="flex-1 truncate font-mono text-[14px] text-fg">
+            whsec_3xQv9L•••••••••••••••••••••••••
+          </code>
+          <button className="font-mono text-[11px] uppercase tracking-wider text-fg-muted hover:text-fg">
+            Reveal
+          </button>
+          <button className="font-mono text-[11px] uppercase tracking-wider text-fg-muted hover:text-fg">
+            Copy
+          </button>
+          <button className="font-mono text-[11px] uppercase tracking-wider text-amber hover:text-fg">
+            Rotate
+          </button>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -138,30 +181,52 @@ const SUBSCRIBED = [
   { name: "gateway.rule.matched", desc: "A gateway rule fired (filtered)", on: false, count: "—" },
 ];
 
-function Subscriptions() {
+function SubscriptionsSection() {
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3">
-        <div>
-          <h3 className="text-[13px] font-medium">Events subscribed</h3>
-          <div className="mt-0.5 text-[11px] text-fg-muted">4 of 7 enabled · changes apply within 30s</div>
-        </div>
-        <a href="#" className="text-xs text-fg-muted hover:text-fg">+ Custom event</a>
+    <section>
+      <div className="mb-5 flex items-baseline justify-between">
+        <Eyebrow>events subscribed</Eyebrow>
+        <span className="text-[13px] text-fg-muted">
+          4 of 7 enabled · changes apply within 30s
+        </span>
       </div>
-      {SUBSCRIBED.map((s) => (
-        <div key={s.name} className="grid grid-cols-[44px_1fr_120px_60px] items-center gap-3 border-t border-line px-5 py-2.5 first:border-t-0">
-          <button className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${s.on ? "bg-fg" : "bg-line-strong"}`}>
-            <span className={`inline-block size-3 rounded-full bg-canvas transition-transform ${s.on ? "translate-x-3.5" : "translate-x-0.5"}`} />
-          </button>
-          <div className="min-w-0">
-            <div className="font-mono text-[12px] text-fg">{s.name}</div>
-            <div className="mt-0.5 truncate text-[11px] text-fg-muted">{s.desc}</div>
+      <div>
+        {SUBSCRIBED.map((s) => (
+          <div
+            key={s.name}
+            className="grid grid-cols-[44px_1fr_140px_60px] items-center gap-4 border-t border-line py-4 first:border-t-0"
+          >
+            <button
+              className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${s.on ? "bg-fg" : "bg-line-strong"}`}
+            >
+              <span
+                className={`inline-block size-3 rounded-full bg-canvas transition-transform ${s.on ? "translate-x-3.5" : "translate-x-0.5"}`}
+              />
+            </button>
+            <div className="min-w-0">
+              <div className="font-mono text-[14px] text-fg">{s.name}</div>
+              <div className="mt-1 truncate text-[13px] text-fg-muted">{s.desc}</div>
+            </div>
+            <span
+              className={`mono-num text-right text-[13px] ${s.on ? "text-fg" : "text-fg-dim"}`}
+            >
+              {s.count}
+              <span className="ml-1.5 text-[11px] text-fg-dim">/24h</span>
+            </span>
+            <span
+              className={`text-right font-mono text-[11px] uppercase tracking-wider ${s.on ? "text-green" : "text-fg-dim"}`}
+            >
+              {s.on ? "on" : "off"}
+            </span>
           </div>
-          <span className={`mono-num text-right text-[11px] ${s.on ? "text-fg" : "text-fg-dim"}`}>{s.count}<span className="ml-1 text-[10px] text-fg-dim">events/24h</span></span>
-          <span className={`text-right font-mono text-[10px] uppercase tracking-wider ${s.on ? "text-green" : "text-fg-dim"}`}>{s.on ? "on" : "off"}</span>
-        </div>
-      ))}
-    </div>
+        ))}
+      </div>
+      <div className="mt-5">
+        <a href="#" className="text-[13px] text-fg-muted hover:text-fg">
+          + Add custom event
+        </a>
+      </div>
+    </section>
   );
 }
 
@@ -178,45 +243,48 @@ type Delivery = {
 };
 
 const DELIVERIES: Delivery[] = [
-  { id: "del_3kFq8nR2", ts: "10:42:18.421", evt: "key.revoked", attempt: 1, code: 200, lat: "84ms", status: "ok" },
-  { id: "del_8nR2Tq4m", ts: "10:42:17.221", evt: "key.verified", attempt: 1, code: 200, lat: "112ms", status: "ok" },
-  { id: "del_4mKfJa6B", ts: "10:42:14.118", evt: "ratelimit.exceeded", attempt: 3, code: 200, lat: "388ms", status: "ok", selected: true, err: "succeeded after 2 retries" },
-  { id: "del_4mKfJa6B", ts: "10:42:12.018", evt: "ratelimit.exceeded", attempt: 2, code: null, lat: "30,000ms", status: "fail", err: "timeout · receiver did not respond within 30s" },
-  { id: "del_4mKfJa6B", ts: "10:42:08.421", evt: "ratelimit.exceeded", attempt: 1, code: 502, lat: "412ms", status: "fail", err: "502 Bad Gateway · cloudflare upstream unavailable" },
-  { id: "del_2pLwSm9a", ts: "10:42:08.111", evt: "key.created", attempt: 1, code: 200, lat: "78ms", status: "ok" },
-  { id: "del_7zJmRb1x", ts: "10:42:05.221", evt: "key.verified", attempt: 1, code: 200, lat: "92ms", status: "ok" },
-  { id: "del_5xVnPlKj", ts: "10:42:02.118", evt: "key.verified", attempt: 1, code: 200, lat: "104ms", status: "ok" },
-  { id: "del_9wQrKn3v", ts: "10:42:00.421", evt: "key.created", attempt: 1, code: 200, lat: "84ms", status: "ok" },
-  { id: "del_6kGhFs2r", ts: "10:41:58.118", evt: "key.verified", attempt: 1, code: 200, lat: "112ms", status: "ok" },
-  { id: "del_1aBcDeFg", ts: "10:41:56.221", evt: "ratelimit.exceeded", attempt: 1, code: 429, lat: "92ms", status: "retry", err: "429 Too Many Requests · receiver-side ratelimit · backoff 8s" },
-  { id: "del_4xKfJa6B", ts: "10:41:54.118", evt: "key.revoked", attempt: 1, code: 200, lat: "84ms", status: "ok" },
+  { id: "del_3kFq8nR2", ts: "10:42:18", evt: "key.revoked", attempt: 1, code: 200, lat: "84ms", status: "ok" },
+  { id: "del_8nR2Tq4m", ts: "10:42:17", evt: "key.verified", attempt: 1, code: 200, lat: "112ms", status: "ok" },
+  { id: "del_4mKfJa6B", ts: "10:42:14", evt: "ratelimit.exceeded", attempt: 3, code: 200, lat: "388ms", status: "ok", selected: true, err: "succeeded after 2 retries" },
+  { id: "del_4mKfJa6B", ts: "10:42:12", evt: "ratelimit.exceeded", attempt: 2, code: null, lat: "30,000ms", status: "fail", err: "timeout · receiver did not respond within 30s" },
+  { id: "del_4mKfJa6B", ts: "10:42:08", evt: "ratelimit.exceeded", attempt: 1, code: 502, lat: "412ms", status: "fail", err: "502 Bad Gateway · cloudflare upstream unavailable" },
+  { id: "del_2pLwSm9a", ts: "10:42:08", evt: "key.created", attempt: 1, code: 200, lat: "78ms", status: "ok" },
+  { id: "del_7zJmRb1x", ts: "10:42:05", evt: "key.verified", attempt: 1, code: 200, lat: "92ms", status: "ok" },
+  { id: "del_5xVnPlKj", ts: "10:42:02", evt: "key.verified", attempt: 1, code: 200, lat: "104ms", status: "ok" },
+  { id: "del_9wQrKn3v", ts: "10:42:00", evt: "key.created", attempt: 1, code: 200, lat: "84ms", status: "ok" },
+  { id: "del_6kGhFs2r", ts: "10:41:58", evt: "key.verified", attempt: 1, code: 200, lat: "112ms", status: "ok" },
+  { id: "del_1aBcDeFg", ts: "10:41:56", evt: "ratelimit.exceeded", attempt: 1, code: 429, lat: "92ms", status: "retry", err: "429 Too Many Requests · receiver-side ratelimit · backoff 8s" },
+  { id: "del_4xKfJa6B", ts: "10:41:54", evt: "key.revoked", attempt: 1, code: 200, lat: "84ms", status: "ok" },
 ];
 
-function Deliveries() {
+function DeliveriesSection() {
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3">
-        <div>
-          <h3 className="text-[13px] font-medium">Recent deliveries</h3>
-          <div className="mt-0.5 text-[11px] text-fg-muted">12 of 48,128 · click a row for the full payload</div>
-        </div>
-        <div className="flex items-center gap-2">
-          <a href="#" className="rounded border border-line-strong bg-surface px-2.5 py-1 font-mono text-[10px] text-fg-muted hover:text-fg">All</a>
-          <a href="#" className="rounded border border-red/30 bg-red/[0.04] px-2.5 py-1 font-mono text-[10px] text-red">Failed only</a>
-          <a href="#" className="rounded border border-amber/30 bg-amber/[0.04] px-2.5 py-1 font-mono text-[10px] text-amber">Retrying</a>
-          <button className="rounded-md border border-line-strong bg-surface px-2.5 py-1 text-[11px] hover:bg-surface-2">⤓ Export</button>
+    <section>
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+        <Eyebrow>recent deliveries</Eyebrow>
+        <div className="flex items-center gap-3 text-[13px]">
+          <a href="#" className="text-fg hover:text-fg">All</a>
+          <a href="#" className="text-red hover:text-fg">Failed</a>
+          <a href="#" className="text-amber hover:text-fg">Retrying</a>
+          <span className="text-fg-dim">·</span>
+          <select className="rounded-md border border-line-strong bg-surface px-2 py-1 text-[12px]">
+            <option>1h</option>
+            <option>24h</option>
+            <option>7d</option>
+            <option>30d</option>
+          </select>
         </div>
       </div>
-      <div className="grid grid-cols-[140px_60px_1fr_60px_70px_80px_120px] gap-3 border-b border-line bg-surface-2 px-4 py-1.5 font-mono text-[10px] uppercase tracking-wider text-fg-dim">
-        <span>timestamp</span>
-        <span>attempt</span>
-        <span>event · id</span>
+
+      <div className="grid grid-cols-[80px_1fr_80px_90px_90px] gap-4 border-b border-line pb-3 font-mono text-[11px] uppercase tracking-wider text-fg-dim">
+        <span>time</span>
+        <span>event</span>
         <span className="text-right">code</span>
         <span className="text-right">latency</span>
         <span className="text-right">status</span>
-        <span className="text-right">action</span>
       </div>
-      <div className="max-h-[420px] overflow-y-auto">
+
+      <div>
         {DELIVERIES.map((d, i) => {
           const tone =
             d.status === "ok" ? "text-fg-muted" :
@@ -224,38 +292,52 @@ function Deliveries() {
           const dot =
             d.status === "ok" ? "bg-fg-muted" :
             d.status === "retry" ? "bg-amber" : "bg-red";
-          const rowCls = d.selected ? "bg-surface-2 ring-1 ring-fg/20" : "hover:bg-surface-2";
+          const rowCls = d.selected ? "bg-surface-2" : "hover:bg-surface-2";
           return (
-            <div key={i} className={`grid grid-cols-[140px_60px_1fr_60px_70px_80px_120px] items-center gap-3 border-t border-line px-4 py-1.5 font-mono text-[11px] ${rowCls}`}>
-              <span className="mono-num text-fg-dim">{d.ts}</span>
-              <span className={`mono-num ${d.attempt > 1 ? "text-amber" : "text-fg-dim"}`}>#{d.attempt}</span>
+            <div
+              key={i}
+              className={`grid grid-cols-[80px_1fr_80px_90px_90px] items-center gap-4 border-b border-line px-2 py-3.5 -mx-2 rounded ${rowCls}`}
+            >
+              <span className="mono-num text-[12px] text-fg-dim">{d.ts}</span>
               <span className="min-w-0 truncate">
-                <span className="text-fg">{d.evt}</span>
-                <span className="ml-2 text-fg-dim">{d.id}</span>
+                <span className="font-mono text-[13px] text-fg">{d.evt}</span>
+                {d.attempt > 1 && (
+                  <span className="ml-2 mono-num text-[11px] text-amber">
+                    attempt {d.attempt}
+                  </span>
+                )}
+                <span className="ml-2 font-mono text-[11px] text-fg-dim">{d.id}</span>
               </span>
-              <span className={`text-right ${tone}`}>{d.code ?? "—"}</span>
-              <span className={`text-right ${d.lat.includes("30,000") ? "text-red" : "text-fg-muted"}`}>{d.lat}</span>
-              <span className={`inline-flex items-center justify-end gap-1.5 text-[10px] uppercase tracking-wider ${tone}`}>
-                <span className={`size-1 rounded-full ${dot}`} />
+              <span className={`mono-num text-right text-[13px] ${tone}`}>
+                {d.code ?? "—"}
+              </span>
+              <span
+                className={`mono-num text-right text-[13px] ${d.lat.includes("30,000") ? "text-red" : "text-fg-muted"}`}
+              >
+                {d.lat}
+              </span>
+              <span
+                className={`inline-flex items-center justify-end gap-2 font-mono text-[11px] uppercase tracking-wider ${tone}`}
+              >
+                <span className={`size-1.5 rounded-full ${dot}`} />
                 {d.status}
-              </span>
-              <span className="flex items-center justify-end gap-1.5">
-                <button className="rounded border border-line-strong bg-surface px-1.5 py-0.5 text-[10px] text-fg-muted hover:text-fg">↻ replay</button>
-                <button className="rounded border border-line-strong bg-surface px-1.5 py-0.5 text-[10px] text-fg-muted hover:text-fg">⊕ inspect</button>
               </span>
             </div>
           );
         })}
       </div>
-      <div className="flex items-center justify-between border-t border-line bg-surface-2 px-4 py-2 text-[11px] text-fg-muted">
-        <span>showing 12 / <strong className="text-fg">48,128</strong></span>
-        <span className="font-mono text-fg-dim">scroll to load more</span>
+
+      <div className="mt-5 flex items-center justify-between text-[13px] text-fg-muted">
+        <span>
+          Showing <span className="text-fg">12</span> of <span className="text-fg">48,128</span>
+        </span>
+        <a href="#" className="hover:text-fg">Load more →</a>
       </div>
-    </div>
+    </section>
   );
 }
 
-function DeliveryDetail() {
+function DeliveryDetailSection() {
   const reqPayload = `{
   "event": "ratelimit.exceeded",
   "id": "evt_4mKfJa6BvqRBeAsN",
@@ -294,195 +376,258 @@ date: Wed, 30 Apr 2026 10:42:14 GMT
 
 {"received":true,"deduped":false}`;
 
+  const attempts = [
+    { n: 1, ts: "10:42:08.421", lat: "412ms", code: "502", err: "Bad Gateway · cloudflare upstream", tone: "red" as const },
+    { n: 2, ts: "10:42:12.018", lat: "30,000ms", code: "—", err: "timeout · receiver did not respond", tone: "red" as const },
+    { n: 3, ts: "10:42:14.118", lat: "388ms", code: "200", err: "succeeded — receiver returned {received:true}", tone: "green" as const },
+  ];
+
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3">
-        <div className="flex items-center gap-2.5">
-          <span className="size-1.5 rounded-full bg-amber" />
-          <h3 className="text-[13px] font-medium">Delivery del_4mKfJa6BvqRBeAsN</h3>
-          <span className="font-mono text-[10px] text-fg-muted">ratelimit.exceeded</span>
-          <span className="rounded-full border border-green/30 bg-green/[0.05] px-2 py-px font-mono text-[10px] text-green">recovered after 2 retries</span>
-        </div>
-        <div className="flex gap-2">
-          <button className="rounded-md border border-line-strong bg-surface px-2.5 py-1 text-[11px] hover:bg-surface-2">↻ Replay</button>
-          <button className="rounded-md border border-line-strong bg-surface px-2.5 py-1 text-[11px] hover:bg-surface-2">📋 Copy as cURL</button>
-          <button className="rounded-md border border-line-strong bg-surface px-2.5 py-1 text-[11px] hover:bg-surface-2">×</button>
+    <section>
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+        <Eyebrow>selected delivery</Eyebrow>
+        <div className="flex items-center gap-3 text-[13px] text-fg-muted">
+          <button className="hover:text-fg">Replay</button>
+          <span className="text-fg-dim">·</span>
+          <button className="hover:text-fg">Copy as cURL</button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2">
-        <div className="border-b border-line p-5 lg:border-b-0 lg:border-r">
-          <div className="mb-2 font-mono text-[10px] uppercase tracking-wider text-fg-muted">request · headers</div>
-          <pre className="overflow-x-auto rounded border border-line bg-surface-2 p-2.5 font-mono text-[10px] leading-relaxed text-fg-muted">
+      <div className="mb-8">
+        <div className="flex flex-wrap items-baseline gap-3">
+          <span className="font-mono text-[14px] text-fg">del_4mKfJa6BvqRBeAsN</span>
+          <span className="font-mono text-[12px] text-fg-muted">ratelimit.exceeded</span>
+        </div>
+        <p className="mt-3 text-[16px] leading-relaxed text-fg-muted">
+          <span className="text-green">Recovered</span> after 2 failed attempts. Final response{" "}
+          <span className="mono-num text-fg">200 OK in 388ms</span> on attempt 3.
+        </p>
+      </div>
+
+      <div className="mb-10">
+        <div className="mb-4 font-mono text-[11px] uppercase tracking-wider text-fg-muted">
+          retry timeline
+        </div>
+        <div>
+          {attempts.map((a) => (
+            <div
+              key={a.n}
+              className="grid grid-cols-[80px_120px_80px_60px_1fr] items-center gap-4 border-b border-line py-3.5 font-mono text-[12px]"
+            >
+              <span className="text-fg-dim">attempt {a.n}</span>
+              <span className="mono-num text-fg-muted">{a.ts}</span>
+              <span className="mono-num text-right text-fg-muted">{a.lat}</span>
+              <span
+                className={`inline-flex items-center justify-end gap-2 ${a.tone === "red" ? "text-red" : "text-green"}`}
+              >
+                <span
+                  className={`size-1.5 rounded-full ${a.tone === "red" ? "bg-red" : "bg-green"}`}
+                />
+                {a.code}
+              </span>
+              <span
+                className={`truncate ${a.tone === "red" ? "text-red" : "text-green"}`}
+              >
+                {a.err}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
+        <div>
+          <div className="mb-3 flex items-baseline justify-between">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">
+              request · headers
+            </div>
+          </div>
+          <pre className="overflow-x-auto rounded-md border border-line bg-surface-2 p-4 font-mono text-[12px] leading-relaxed text-fg-muted">
 {reqHeaders}
           </pre>
 
-          <div className="mb-2 mt-4 flex items-center justify-between">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">request · body</div>
-            <span className="font-mono text-[10px] text-fg-dim">412 bytes · application/json</span>
+          <div className="mt-6 mb-3 flex items-baseline justify-between">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">
+              request · body
+            </div>
+            <span className="font-mono text-[11px] text-fg-dim">412 bytes · application/json</span>
           </div>
-          <pre className="overflow-x-auto rounded border border-line bg-surface-2 p-2.5 font-mono text-[11px] leading-relaxed text-fg">
+          <pre className="overflow-x-auto rounded-md border border-line bg-surface-2 p-4 font-mono text-[13px] leading-relaxed text-fg">
 {reqPayload}
           </pre>
         </div>
 
-        <div className="p-5">
-          <div className="mb-2 flex items-center justify-between">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">response · attempt 3</div>
-            <span className="rounded-full border border-green/30 bg-green/[0.05] px-2 py-px font-mono text-[10px] text-green">200 OK · 388ms</span>
+        <div>
+          <div className="mb-3 flex items-baseline justify-between">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">
+              response · attempt 3
+            </div>
+            <span className="font-mono text-[11px] text-green">200 OK · 388ms</span>
           </div>
-          <pre className="overflow-x-auto rounded border border-line bg-surface-2 p-2.5 font-mono text-[10px] leading-relaxed text-fg">
+          <pre className="overflow-x-auto rounded-md border border-line bg-surface-2 p-4 font-mono text-[12px] leading-relaxed text-fg">
 {resHeaders}
           </pre>
 
-          <div className="mb-2 mt-4 font-mono text-[10px] uppercase tracking-wider text-fg-muted">retry timeline</div>
-          <div className="overflow-hidden rounded border border-line bg-surface-2">
-            {[
-              { n: 1, ts: "10:42:08.421", lat: "412ms", code: "502", status: "fail", err: "Bad Gateway · cloudflare upstream", tone: "red" as const },
-              { n: 2, ts: "10:42:12.018", lat: "30,000ms", code: "—", status: "fail", err: "timeout · receiver did not respond", tone: "red" as const },
-              { n: 3, ts: "10:42:14.118", lat: "388ms", code: "200", status: "ok", err: "succeeded — receiver returned {received:true}", tone: "green" as const },
-            ].map((a) => {
-              const tCls = a.tone === "red" ? "text-red border-red/30 bg-red/[0.04]" : "text-green border-green/30 bg-green/[0.05]";
-              const dot = a.tone === "red" ? "bg-red" : "bg-green";
-              return (
-                <div key={a.n} className="grid grid-cols-[60px_120px_70px_60px_1fr] items-center gap-2 border-t border-line px-3 py-2 font-mono text-[11px] first:border-t-0">
-                  <span className="text-fg-dim">attempt {a.n}</span>
-                  <span className="mono-num text-fg-muted">{a.ts}</span>
-                  <span className="text-right text-fg-muted">{a.lat}</span>
-                  <span className={`inline-flex items-center justify-end gap-1.5 ${a.tone === "red" ? "text-red" : "text-green"}`}>
-                    <span className={`size-1 rounded-full ${dot}`} />
-                    {a.code}
-                  </span>
-                  <span className={`truncate rounded border px-1.5 py-px text-[10px] ${tCls}`}>{a.err}</span>
-                </div>
-              );
-            })}
+          <div className="mt-6 mb-3 font-mono text-[11px] uppercase tracking-wider text-fg-muted">
+            signature
           </div>
-
-          <div className="mb-2 mt-4 font-mono text-[10px] uppercase tracking-wider text-fg-muted">signature</div>
-          <pre className="overflow-x-auto rounded border border-line bg-surface-2 p-2.5 font-mono text-[10px] leading-relaxed text-fg">
+          <pre className="overflow-x-auto rounded-md border border-line bg-surface-2 p-4 font-mono text-[12px] leading-relaxed text-fg">
 {`v1,ce5fc8d4a8b9c8a4d7e2f1a6b3c2d8e9
    1d4f83a9e0b7c6d5e2f1a8b9c0d3e4f5
 
 verify: hmac_sha256(signing_secret,
   timestamp + "." + raw_body)`}
           </pre>
-          <div className="mt-2 flex items-center gap-2 font-mono text-[10px]">
-            <span className="text-fg-dim">verified at receiver</span>
-            <span className="rounded border border-green/30 bg-green/[0.05] px-1.5 py-px text-green">✓ valid</span>
-            <span className="text-fg-dim">· skew 0.4s</span>
+          <div className="mt-3 flex items-center gap-2 font-mono text-[11px]">
+            <span className="text-green">valid</span>
+            <span className="text-fg-dim">· verified at receiver · skew 0.4s</span>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 
-function Side() {
+function ConfigSection() {
   return (
-    <aside className="flex flex-col gap-4">
-      <Box title="Retry policy" right={<a href="#" className="text-xs font-normal text-fg-muted hover:text-fg">Edit</a>}>
-        <div className="flex flex-col gap-1.5 text-[11px]">
-          <KV k="strategy" v="exponential backoff" mono />
-          <KV k="initial delay" v="2s" mono />
-          <KV k="multiplier" v="3×" mono />
-          <KV k="max delay" v="6h" mono />
-          <KV k="max attempts" v="8" mono />
-          <KV k="give up after" v="48h" mono />
-        </div>
-        <div className="mt-3 border-t border-line pt-2.5 text-[10px] text-fg-muted">
-          schedule: <span className="font-mono text-fg-dim">2s · 6s · 18s · 54s · 2.7m · 8.1m · 24m · 72m · then 6h cap</span>
-        </div>
-      </Box>
+    <section>
+      <Eyebrow>configuration</Eyebrow>
 
-      <Box title="Timeouts" right={<a href="#" className="text-xs font-normal text-fg-muted hover:text-fg">Edit</a>}>
-        <div className="flex flex-col gap-1.5 text-[11px]">
-          <KV k="connect" v="5s" mono />
-          <KV k="read" v="30s" mono />
-          <KV k="total" v="35s" mono />
-          <KV k="treat 4xx as" v="failure" mono />
-          <KV k="treat 429 as" v="retry" mono />
-        </div>
-      </Box>
+      <div className="grid grid-cols-1 gap-x-12 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+        <ConfigBlock title="Retry policy" action="Edit">
+          <KVList
+            rows={[
+              ["strategy", "exponential backoff"],
+              ["initial delay", "2s"],
+              ["multiplier", "3×"],
+              ["max delay", "6h"],
+              ["max attempts", "8"],
+              ["give up after", "48h"],
+            ]}
+          />
+          <p className="mt-5 text-[13px] leading-relaxed text-fg-muted">
+            Schedule:{" "}
+            <span className="font-mono text-fg-dim">
+              2s · 6s · 18s · 54s · 2.7m · 8.1m · 24m · 72m
+            </span>
+            , then 6h cap.
+          </p>
+        </ConfigBlock>
 
-      <Box title="Custom headers" right={<a href="#" className="text-xs font-normal text-fg-muted hover:text-fg">Edit</a>}>
-        <pre className="rounded border border-line bg-surface-2 p-2.5 font-mono text-[10px] leading-relaxed text-fg-muted">
+        <ConfigBlock title="Timeouts" action="Edit">
+          <KVList
+            rows={[
+              ["connect", "5s"],
+              ["read", "30s"],
+              ["total", "35s"],
+              ["treat 4xx as", "failure"],
+              ["treat 429 as", "retry"],
+            ]}
+          />
+        </ConfigBlock>
+
+        <ConfigBlock title="Receiver">
+          <div className="flex items-center gap-3">
+            <span className="size-10 shrink-0 rounded-md bg-gradient-to-br from-amber to-red" />
+            <div className="min-w-0">
+              <div className="text-[15px] font-medium">fireworks-ai</div>
+              <div className="font-mono text-[12px] text-fg-dim">api.fireworks.ai</div>
+            </div>
+            <Link to="/v2/identity" className="ml-auto text-fg-dim hover:text-fg">
+              →
+            </Link>
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-4 text-[13px]">
+            <div>
+              <div className="text-fg-muted">tls</div>
+              <div className="mono-num mt-1 text-fg">1.3</div>
+            </div>
+            <div>
+              <div className="text-fg-muted">cert</div>
+              <div className="mono-num mt-1 text-fg">valid 84d</div>
+            </div>
+          </div>
+        </ConfigBlock>
+
+        <ConfigBlock title="Custom headers" action="Edit">
+          <pre className="rounded-md border border-line bg-surface-2 p-4 font-mono text-[12px] leading-relaxed text-fg-muted">
 {`x-fw-source: unkey
 x-fw-tenant: prod-cluster
 authorization: Bearer •••••••`}
-        </pre>
-        <div className="mt-2 text-[10px] text-fg-dim">3 headers · authorization is encrypted at rest</div>
-      </Box>
+          </pre>
+          <p className="mt-3 text-[12px] text-fg-dim">
+            3 headers · authorization is encrypted at rest
+          </p>
+        </ConfigBlock>
 
-      <Box title="IP allowlist" right={<a href="#" className="text-xs font-normal text-fg-muted hover:text-fg">Edit</a>}>
-        <div className="flex flex-col gap-1 font-mono text-[11px]">
-          <div className="flex items-center justify-between">
-            <span className="text-fg">76.76.21.0/24</span>
-            <span className="text-[10px] text-fg-dim">vercel</span>
+        <ConfigBlock title="IP allowlist" action="Edit">
+          <div className="flex flex-col gap-3 font-mono text-[13px]">
+            <div className="flex items-baseline justify-between">
+              <span className="text-fg">76.76.21.0/24</span>
+              <span className="text-[11px] text-fg-dim">vercel</span>
+            </div>
+            <div className="flex items-baseline justify-between">
+              <span className="text-fg">3.5.140.0/22</span>
+              <span className="text-[11px] text-fg-dim">aws-us-east-1</span>
+            </div>
+            <div className="flex items-baseline justify-between">
+              <span className="text-fg">35.190.247.0/22</span>
+              <span className="text-[11px] text-fg-dim">gcp-iad</span>
+            </div>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-fg">3.5.140.0/22</span>
-            <span className="text-[10px] text-fg-dim">aws-us-east-1</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-fg">35.190.247.0/22</span>
-            <span className="text-[10px] text-fg-dim">gcp-iad</span>
-          </div>
-        </div>
-        <div className="mt-2 text-[10px] text-fg-muted">3 ranges · receiver enforces · last verified 2d ago</div>
-      </Box>
+          <p className="mt-4 text-[12px] text-fg-muted">
+            3 ranges · receiver enforces · last verified 2d ago
+          </p>
+        </ConfigBlock>
 
-      <Box title="Health" right={<span className="font-mono text-[10px] text-green">healthy</span>}>
-        <div className="font-mono text-[20px] font-semibold tracking-tight text-green">
-          99.94<span className="ml-px text-[11px] font-normal text-fg-muted">% / 24h</span>
-        </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded bg-surface-2">
-          <span className="block h-full bg-green" style={{ width: "99.94%" }} />
-        </div>
-        <div className="mt-1.5 flex items-center justify-between font-mono text-[10px] text-fg-muted">
-          <span>29 failed of 48,128</span>
-          <span>SLO target 99.5%</span>
-        </div>
-        <div className="mt-3 border-t border-line pt-2.5 text-[11px] text-fg-muted">
-          <div className="flex justify-between"><span>last failure</span><span className="font-mono text-fg">14m ago</span></div>
-          <div className="flex justify-between"><span>last rotation</span><span className="font-mono text-fg">14d ago</span></div>
-          <div className="flex justify-between"><span>created</span><span className="font-mono text-fg">Mar 12, 2026</span></div>
-          <div className="flex justify-between"><span>created by</span><span className="font-mono text-fg">chronark</span></div>
-        </div>
-      </Box>
-
-      <Box title="Receiver">
-        <div className="flex items-center gap-3 rounded-md border border-line bg-surface-2 px-3 py-2.5">
-          <span className="size-8 shrink-0 rounded-md bg-gradient-to-br from-amber to-red" />
-          <div className="min-w-0">
-            <div className="text-[13px] font-medium">fireworks-ai</div>
-            <div className="font-mono text-[10px] text-fg-dim">api.fireworks.ai</div>
-          </div>
-          <Link to="/v2/identity" className="ml-auto text-fg-dim hover:text-fg">→</Link>
-        </div>
-        <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
-          <div><span className="text-fg-muted">tls</span> <span className="font-mono font-medium text-fg">1.3</span></div>
-          <div><span className="text-fg-muted">cert</span> <span className="font-mono font-medium text-fg">valid 84d</span></div>
-        </div>
-      </Box>
-    </aside>
+        <ConfigBlock title="Provenance">
+          <KVList
+            rows={[
+              ["created", "Mar 12, 2026"],
+              ["created by", "chronark"],
+              ["last rotation", "14d ago"],
+              ["last failure", "14m ago"],
+            ]}
+          />
+        </ConfigBlock>
+      </div>
+    </section>
   );
 }
 
-function Box({ title, right, children }: { title: string; right?: React.ReactNode; children: React.ReactNode }) {
+function ConfigBlock({
+  title,
+  action,
+  children,
+}: {
+  title: string;
+  action?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="rounded-xl border border-line bg-surface px-5 py-4">
-      <h4 className="mb-3 flex items-center justify-between text-[12px] font-semibold">{title}{right}</h4>
+    <div>
+      <div className="mb-4 flex items-baseline justify-between border-b border-line pb-3">
+        <h3 className="text-[15px] font-medium tracking-tight">{title}</h3>
+        {action && (
+          <a href="#" className="text-[12px] text-fg-muted hover:text-fg">
+            {action}
+          </a>
+        )}
+      </div>
       {children}
     </div>
   );
 }
 
-function KV({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
+function KVList({ rows }: { rows: [string, string][] }) {
   return (
-    <div className="flex items-baseline justify-between gap-2">
-      <span className="text-fg-muted">{k}</span>
-      <span className={mono ? "font-mono text-fg" : "text-fg"}>{v}</span>
+    <div className="flex flex-col gap-3 text-[13px]">
+      {rows.map(([k, v]) => (
+        <div key={k} className="flex items-baseline justify-between gap-2">
+          <span className="text-fg-muted">{k}</span>
+          <span className="mono-num font-medium text-fg">{v}</span>
+        </div>
+      ))}
     </div>
   );
 }

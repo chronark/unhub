@@ -6,18 +6,15 @@ export const Route = createFileRoute("/v2/topology")({
 
 function TopologyPage() {
   return (
-    <>
+    <div className="space-y-16 pb-20">
       <Header />
-      <KpiStrip />
-      <FilterBar />
-      <Graph />
-      <SelectedNode />
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[1.6fr_1fr]">
-        <CriticalPaths />
-        <CycleCard />
-      </div>
-      <Footer />
-    </>
+      <HeroStats />
+      <GraphSection />
+      <SelectedNodeSection />
+      <CriticalPathsSection />
+      <CycleSection />
+      <FooterSection />
+    </div>
   );
 }
 
@@ -27,51 +24,81 @@ function TopologyPage() {
 
 function Header() {
   return (
-    <section className="mb-4 flex items-end justify-between border-b border-line pb-4">
-      <div>
-        <div className="mb-1.5 flex items-center gap-2 text-xs text-fg-muted">
-          <Link to="/v2">Workspace</Link>
-          <span className="text-fg-dim">/</span>
-          <span className="text-fg">Topology</span>
+    <header className="pt-4">
+      <div className="mb-6 flex items-center gap-2 font-mono text-[11px] text-fg-muted">
+        <Link to="/v2">Workspace</Link>
+        <span className="text-fg-dim">/</span>
+        <span className="text-fg">Topology</span>
+      </div>
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="max-w-2xl">
+          <div className="mb-3 flex items-center gap-3">
+            <h1 className="text-[34px] font-semibold leading-[1.05] tracking-tight">Topology</h1>
+            <span className="rounded-full border border-green/30 bg-green/[0.06] px-2 py-px font-mono text-[10px] uppercase tracking-wider text-green">live</span>
+          </div>
+          <p className="text-[17px] leading-relaxed text-fg-muted">
+            How traffic actually moves through your services right now — 47 nodes, 142 edges, refreshed two seconds ago.
+          </p>
         </div>
-        <div className="flex items-center gap-3">
-          <h1 className="text-[28px] font-semibold leading-[1.1] tracking-tighter">Topology</h1>
-          <span className="rounded border border-line-strong bg-surface-2 px-1.5 py-px font-mono text-[10px] uppercase tracking-wider text-fg-muted">live</span>
-        </div>
-        <div className="mt-1.5 font-mono text-[11px] text-fg-muted">
-          Live dependency graph across services and resources · <span className="text-fg">47 nodes</span> · <span className="text-fg">142 edges</span> · <span className="text-amber">1 cycle</span> · refreshed 2s ago
+        <div className="flex shrink-0 gap-2">
+          <button className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-[13px] hover:bg-surface-2">Refresh</button>
+          <button className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-[13px] hover:bg-surface-2">Export DOT</button>
+          <button className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-[13px] hover:bg-surface-2">Snapshot</button>
         </div>
       </div>
-      <div className="flex shrink-0 gap-2">
-        <button className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs hover:bg-surface-2">↻ Refresh</button>
-        <button className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs hover:bg-surface-2">⤴ Export DOT</button>
-        <button className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs hover:bg-surface-2">📷 Snapshot</button>
+    </header>
+  );
+}
+
+/* =========================================================================
+   HERO STATS
+   ========================================================================= */
+
+function HeroStats() {
+  return (
+    <section>
+      <div className="grid grid-cols-1 gap-12 sm:grid-cols-3">
+        <div>
+          <div className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">Healthy edges</div>
+          <div className="mono-num mt-3 text-[36px] font-semibold leading-none tracking-tight text-fg">127<span className="text-fg-dim">/142</span></div>
+          <div className="mt-3 text-[14px] text-fg-muted">15 degraded, 1 failing across 12 services.</div>
+        </div>
+        <div>
+          <div className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">Hot path p99</div>
+          <div className="mono-num mt-3 text-[36px] font-semibold leading-none tracking-tight text-fg">18<span className="text-[20px] text-fg-dim">ms</span></div>
+          <div className="mt-3 text-[14px] text-fg-muted">Key verify, 412k requests per minute.</div>
+        </div>
+        <div>
+          <div className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">Cycles detected</div>
+          <div className="mono-num mt-3 text-[36px] font-semibold leading-none tracking-tight text-amber">1</div>
+          <div className="mt-3 text-[14px] text-fg-muted">billing-worker and webhook-dispatcher loop.</div>
+        </div>
       </div>
     </section>
   );
 }
 
 /* =========================================================================
-   KPI STRIP
+   GRAPH SECTION
    ========================================================================= */
 
-function KpiStrip() {
-  const k = [
-    { lbl: "Services", v: "12", sub: "8 active · 4 idle" },
-    { lbl: "Connections", v: "142", sub: "127 healthy · 15 degraded" },
-    { lbl: "Critical paths", v: "5", sub: "p99 ≤ 220ms" },
-    { lbl: "Cycles detected", v: "1", sub: "billing ↔ webhook", color: "amber" as const },
-  ];
+function GraphSection() {
   return (
-    <section className="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-4">
-      {k.map((x) => (
-        <div key={x.lbl} className="bg-surface px-5 py-4">
-          <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-fg-muted">{x.lbl}</div>
-          <div className={`mono-num mt-1.5 text-[24px] font-semibold tracking-tighter ${x.color === "amber" ? "text-amber" : "text-fg"}`}>{x.v}</div>
-          <div className={`mono-num mt-0.5 text-[11px] ${x.color === "amber" ? "text-amber" : "text-fg-muted"}`}>{x.sub}</div>
-        </div>
-      ))}
+    <section>
+      <SectionHead eyebrow="Service graph" title="Live dependency map" sub="Drag to pan, scroll to zoom, click any node for details." />
+      <FilterBar />
+      <Graph />
     </section>
+  );
+}
+
+function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {
+  return (
+    <div className="mb-6">
+      <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-fg-muted">{eyebrow}</div>
+      <h2 className="mt-2 text-[24px] font-semibold tracking-tight text-fg">{title}</h2>
+      {sub && <p className="mt-2 text-[15px] text-fg-muted">{sub}</p>}
+    </div>
   );
 }
 
@@ -89,29 +116,33 @@ function FilterBar() {
     ["integrations", 5, true],
   ];
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2">
-      <span className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">type</span>
-      <div className="flex gap-1 rounded-md border border-line-strong bg-surface-2 p-[3px]">
-        {types.map(([l, n, on]) => (
-          <button key={l} className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium ${on ? "bg-surface text-fg" : "text-fg-muted hover:text-fg"}`}>
-            {l}<span className="font-mono text-[10px] text-fg-dim">{n}</span>
-          </button>
-        ))}
+    <div className="mb-4 flex flex-wrap items-center gap-3 text-[13px]">
+      <div className="flex items-center gap-2">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">type</span>
+        <div className="flex gap-1 rounded-md border border-line bg-surface p-[3px]">
+          {types.map(([l, n, on]) => (
+            <button key={l} className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-[12px] ${on ? "bg-surface-2 text-fg" : "text-fg-muted hover:text-fg"}`}>
+              {l}<span className="font-mono text-[10px] text-fg-dim">{n}</span>
+            </button>
+          ))}
+        </div>
       </div>
-      <span className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">health</span>
-      <div className="flex gap-1 rounded-md border border-line-strong bg-surface-2 p-[3px]">
-        {[["all", true], ["degraded", false], ["failing", false]].map(([l, on]) => (
-          <button key={l as string} className={`rounded px-2 py-0.5 text-[11px] ${on ? "bg-surface text-fg" : "text-fg-muted hover:text-fg"}`}>
-            {l as string}
-          </button>
-        ))}
+      <div className="flex items-center gap-2">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">health</span>
+        <div className="flex gap-1 rounded-md border border-line bg-surface p-[3px]">
+          {[["all", true], ["degraded", false], ["failing", false]].map(([l, on]) => (
+            <button key={l as string} className={`rounded px-2.5 py-1 text-[12px] ${on ? "bg-surface-2 text-fg" : "text-fg-muted hover:text-fg"}`}>
+              {l as string}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="flex max-w-[300px] flex-1 items-center gap-2 rounded-md border border-line-strong bg-surface-2 px-2.5 py-1 text-[11px] text-fg-muted">
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-fg-dim"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-        <input placeholder="search node…" className="flex-1 bg-transparent placeholder-fg-dim outline-none" />
-        <kbd className="rounded border border-line-strong px-1 font-mono text-[9px] text-fg-dim">/</kbd>
+      <div className="flex max-w-[280px] flex-1 items-center gap-2 rounded-md border border-line bg-surface px-3 py-1.5 text-[12px] text-fg-muted">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-fg-dim"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+        <input placeholder="search node" className="flex-1 bg-transparent placeholder-fg-dim outline-none" />
+        <kbd className="rounded border border-line-strong px-1 font-mono text-[10px] text-fg-dim">/</kbd>
       </div>
-      <span className="ml-auto font-mono text-[10px] text-fg-dim">layout: hierarchical · LR</span>
+      <span className="ml-auto font-mono text-[11px] text-fg-dim">layout: hierarchical · LR</span>
     </div>
   );
 }
@@ -216,9 +247,7 @@ function edgePath(a: Node, b: Node) {
   const ay = a.y + NODE_H / 2;
   const bx = b.x;
   const by = b.y + NODE_H / 2;
-  // bezier rightward
   const dx = (bx - ax) / 2;
-  // handle reverse / loop edges (to the left)
   if (bx < ax) {
     return `M ${a.x + NODE_W / 2} ${a.y + NODE_H} C ${a.x + NODE_W / 2} ${a.y + NODE_H + 60}, ${b.x + NODE_W / 2} ${b.y - 60}, ${b.x + NODE_W / 2} ${b.y}`;
   }
@@ -227,24 +256,8 @@ function edgePath(a: Node, b: Node) {
 
 function Graph() {
   return (
-    <section className="relative mb-4 overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3">
-        <div>
-          <h3 className="text-[13px] font-medium">Service graph</h3>
-          <div className="mt-0.5 text-[11px] text-fg-muted">drag to pan · scroll to zoom · click a node for details</div>
-        </div>
-        <div className="flex items-center gap-2 font-mono text-[10px] text-fg-dim">
-          <button className="rounded border border-line-strong bg-surface-2 px-1.5 py-px hover:text-fg">⊕</button>
-          <span>100%</span>
-          <button className="rounded border border-line-strong bg-surface-2 px-1.5 py-px hover:text-fg">⊖</button>
-          <span>·</span>
-          <button className="rounded border border-line-strong bg-surface-2 px-1.5 py-px hover:text-fg">⤢ fit</button>
-          <span>·</span>
-          <button className="rounded border border-line-strong bg-surface-2 px-1.5 py-px hover:text-fg">⤓ download SVG</button>
-        </div>
-      </div>
+    <section className="relative overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="relative bg-surface-2/30">
-        {/* dotted background grid */}
         <div className="absolute inset-0 [background:radial-gradient(rgba(82,82,91,0.18)_1px,transparent_1px)] [background-size:24px_24px]" />
         <svg viewBox="0 0 1040 600" className="relative w-full">
           <defs>
@@ -269,7 +282,6 @@ function Graph() {
             </filter>
           </defs>
 
-          {/* edges */}
           {EDGES.map((e, i) => {
             const a = nodeById(e.from);
             const b = nodeById(e.to);
@@ -278,8 +290,8 @@ function Graph() {
             const isHotPath = (e.from === "internet" && e.to === "gateway") || (e.from === "gateway" && e.to === "auth-api") || (e.from === "auth-api" && e.to === "prod-postgres-iad") || (e.from === "auth-api" && e.to === "kv-sessions");
             const stroke = isFailing ? "var(--color-red)" : isDegraded ? "var(--color-amber)" : isHotPath ? "var(--color-cyan)" : "var(--color-line-strong)";
             const dash = isFailing ? "5 4" : isDegraded ? "4 3" : undefined;
-            const opacity = isHotPath ? 0.9 : 0.6;
-            const sw = isHotPath ? 1.5 : 1.1;
+            const opacity = isHotPath ? 0.9 : 0.55;
+            const sw = isHotPath ? 1.6 : 1.1;
             const marker = isFailing ? "url(#arrow-red)" : isDegraded ? "url(#arrow-amber)" : isHotPath ? "url(#arrow-cyan)" : "url(#arrow)";
             return (
               <path
@@ -295,12 +307,10 @@ function Graph() {
             );
           })}
 
-          {/* nodes */}
           {NODES.map((n) => (
             <NodeRect key={n.id} n={n} />
           ))}
 
-          {/* hover tooltip near auth-api */}
           <g transform={`translate(${nodeById("auth-api").x + NODE_W + 20}, ${nodeById("auth-api").y - 60})`}>
             <rect x={0} y={0} width={210} height={88} rx={6} fill="var(--color-surface)" stroke="var(--color-line-strong)" />
             <text x={10} y={16} fontSize="9" className="font-mono uppercase tracking-wider fill-fg-muted">node</text>
@@ -313,9 +323,8 @@ function Graph() {
           </g>
         </svg>
 
-        {/* mini-map */}
-        <div className="absolute bottom-3 right-3 h-20 w-32 rounded border border-line-strong bg-surface/90 p-1.5">
-          <div className="font-mono text-[8px] uppercase tracking-wider text-fg-dim">minimap</div>
+        <div className="absolute bottom-3 right-3 h-20 w-32 rounded border border-line bg-surface/90 p-1.5">
+          <div className="font-mono text-[9px] uppercase tracking-wider text-fg-dim">minimap</div>
           <svg viewBox="0 0 1040 600" className="h-12 w-full">
             {NODES.map((n) => (
               <rect key={n.id} x={n.x} y={n.y} width={NODE_W} height={NODE_H} rx={4} fill={n.health === "failing" ? "var(--color-red)" : n.health === "degraded" ? "var(--color-amber)" : "var(--color-fg-dim)"} opacity={0.5} />
@@ -325,8 +334,8 @@ function Graph() {
         </div>
       </div>
 
-      {/* legend */}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line bg-surface px-5 py-2.5 font-mono text-[10px] uppercase tracking-wider text-fg-muted">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line bg-surface px-6 py-3 font-mono text-[11px] text-fg-muted">
+        <span className="text-fg-dim">Legend</span>
         <span><span className="mr-1.5 inline-block size-2 rounded-sm bg-cyan" />edge</span>
         <span><span className="mr-1.5 inline-block size-2 rounded-sm" style={{ background: "var(--color-blue)" }} />service</span>
         <span><span className="mr-1.5 inline-block size-2 rounded-sm" style={{ background: "var(--color-purple)" }} />database</span>
@@ -334,7 +343,7 @@ function Graph() {
         <span><span className="mr-1.5 inline-block size-2 rounded-sm" style={{ background: "#a78bfa" }} />webhook</span>
         <span><span className="mr-1.5 inline-block size-2 rounded-sm" style={{ background: "#7c3aed" }} />integration</span>
         <span><span className="mr-1.5 inline-block size-2 rounded-sm" style={{ background: "#fb923c" }} />drain</span>
-        <span className="ml-auto text-fg-dim">cyan · hot path · solid healthy · amber dashed degraded · red dashed failing</span>
+        <span className="ml-auto text-fg-dim">cyan hot path · amber degraded · red failing</span>
       </div>
     </section>
   );
@@ -350,7 +359,6 @@ function NodeRect({ n }: { n: Node }) {
   const isEdge = n.type === "edge";
   return (
     <g transform={`translate(${n.x}, ${n.y})`}>
-      {/* hover ring */}
       {n.hovered && (
         <rect x={-4} y={-4} width={NODE_W + 8} height={NODE_H + 8} rx={8} fill="none" stroke="var(--color-cyan)" strokeWidth={1} opacity={0.4} />
       )}
@@ -365,16 +373,13 @@ function NodeRect({ n }: { n: Node }) {
         strokeWidth={sw}
         filter={isEdge ? "url(#glow)" : undefined}
       />
-      {/* glyph square */}
       <rect x={6} y={6} width={26} height={26} rx={4} fill={n.color} opacity={isEdge ? 1 : 0.18} />
       <rect x={6} y={6} width={26} height={26} rx={4} fill="none" stroke={n.color} strokeWidth={1} opacity={0.5} />
       <text x={19} y={24} textAnchor="middle" fontSize="13" fontWeight="700" fill={isEdge ? "var(--color-canvas)" : n.color} className="font-mono">{n.initial}</text>
 
-      {/* labels */}
       <text x={38} y={17} fontSize="11" fill="var(--color-fg)" fontWeight="500" className="tracking-tight">{n.name}</text>
       <text x={38} y={29} fontSize="9" fill="var(--color-fg-dim)" className="font-mono">{n.typeLabel}</text>
 
-      {/* status dot */}
       {n.health === "failing" && <circle cx={NODE_W - 8} cy={8} r={3} fill="var(--color-red)" />}
       {n.health === "degraded" && <circle cx={NODE_W - 8} cy={8} r={3} fill="var(--color-amber)" />}
       {!n.health && !isEdge && <circle cx={NODE_W - 8} cy={8} r={2.5} fill="var(--color-green)" opacity={0.7} />}
@@ -384,31 +389,38 @@ function NodeRect({ n }: { n: Node }) {
 }
 
 /* =========================================================================
-   SELECTED NODE PANEL
+   SELECTED NODE
    ========================================================================= */
+
+function SelectedNodeSection() {
+  return (
+    <section>
+      <SectionHead eyebrow="Selected node" title="auth-api" sub="The hot path service. Five inbound dependencies, eight outbound." />
+      <SelectedNode />
+    </section>
+  );
+}
 
 function SelectedNode() {
   return (
-    <section className="rounded-xl border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3">
-        <div className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-md bg-blue/[0.15] ring-1 ring-blue/30">
-            <span className="font-mono text-[14px] font-semibold text-blue">A</span>
+    <div className="rounded-2xl border border-line bg-surface">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line px-6 py-5">
+        <div className="flex items-center gap-4">
+          <span className="grid size-11 place-items-center rounded-lg bg-blue/[0.15] ring-1 ring-blue/30">
+            <span className="font-mono text-[16px] font-semibold text-blue">A</span>
           </span>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[15px] font-medium">auth-api</span>
-              <span className="rounded border border-green/30 bg-green/[0.05] px-1.5 py-px font-mono text-[9px] uppercase tracking-wider text-green">
-                healthy
-              </span>
-              <span className="rounded border border-line-strong bg-surface-2 px-1.5 py-px font-mono text-[10px] text-fg-muted">api · service</span>
+              <span className="text-[18px] font-medium tracking-tight">auth-api</span>
+              <span className="rounded-full border border-green/30 bg-green/[0.05] px-2 py-px font-mono text-[10px] uppercase tracking-wider text-green">healthy</span>
+              <span className="rounded-full border border-line-strong bg-surface-2 px-2 py-px font-mono text-[10px] text-fg-muted">api service</span>
             </div>
-            <div className="mt-0.5 font-mono text-[11px] text-fg-muted">v1.42.3 · 4 regions · iad1 lhr1 bom1 syd1 · 412k req/min</div>
+            <div className="mt-1 font-mono text-[12px] text-fg-muted">v1.42.3 · 4 regions · iad1 lhr1 bom1 syd1 · 412k req/min</div>
           </div>
         </div>
         <div className="flex gap-2">
-          <button className="rounded-md border border-line-strong bg-surface px-2.5 py-1 text-[11px] hover:bg-surface-2">View logs →</button>
-          <Link to="/v2/deploy" className="rounded-md border border-cyan/40 bg-cyan/[0.06] px-2.5 py-1 text-[11px] font-medium text-cyan hover:bg-cyan/15">Open service →</Link>
+          <button className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-[13px] hover:bg-surface-2">View logs</button>
+          <Link to="/v2/deploy" className="rounded-md border border-cyan/40 bg-cyan/[0.06] px-3 py-1.5 text-[13px] font-medium text-cyan hover:bg-cyan/15">Open service</Link>
         </div>
       </div>
       <div className="grid grid-cols-1 gap-px bg-line lg:grid-cols-3">
@@ -439,7 +451,7 @@ function SelectedNode() {
         />
         <TrafficCol />
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -447,24 +459,24 @@ type DepRow = { name: string; type: string; color: string; initial: string; note
 
 function DepCol({ title, count, rows }: { title: string; count: number; rows: DepRow[] }) {
   return (
-    <div className="bg-surface px-4 py-3.5">
-      <div className="mb-2 flex items-center justify-between">
-        <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-fg-muted">{title}</span>
-        <span className="mono-num font-mono text-[10px] text-fg-dim">{count}</span>
+    <div className="bg-surface px-5 py-5">
+      <div className="mb-4 flex items-center justify-between">
+        <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-fg-muted">{title}</span>
+        <span className="mono-num font-mono text-[11px] text-fg-dim">{count}</span>
       </div>
-      <div className="space-y-1.5">
+      <div className="space-y-3">
         {rows.map((r) => (
-          <div key={r.name} className="flex items-center gap-2 rounded px-1 py-1 hover:bg-surface-2">
-            <span className="grid size-5 shrink-0 place-items-center rounded-sm" style={{ background: `color-mix(in srgb, ${r.color} 18%, transparent)`, border: `1px solid color-mix(in srgb, ${r.color} 40%, transparent)` }}>
-              <span className="font-mono text-[9px] font-bold" style={{ color: r.color }}>{r.initial}</span>
+          <div key={r.name} className="flex items-center gap-3">
+            <span className="grid size-6 shrink-0 place-items-center rounded-sm" style={{ background: `color-mix(in srgb, ${r.color} 18%, transparent)`, border: `1px solid color-mix(in srgb, ${r.color} 40%, transparent)` }}>
+              <span className="font-mono text-[10px] font-bold" style={{ color: r.color }}>{r.initial}</span>
             </span>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="truncate text-[11.5px] text-fg">{r.name}</span>
-                <span className="font-mono text-[9px] text-fg-dim">{r.type}</span>
-                {r.warn && <span className="font-mono text-[9px] text-amber">degraded</span>}
+              <div className="flex items-center gap-2">
+                <span className="truncate text-[13px] text-fg">{r.name}</span>
+                <span className="font-mono text-[10px] text-fg-dim">{r.type}</span>
+                {r.warn && <span className="font-mono text-[10px] text-amber">degraded</span>}
               </div>
-              <div className="truncate font-mono text-[10px] text-fg-dim">{r.note}</div>
+              <div className="mt-0.5 truncate font-mono text-[11px] text-fg-dim">{r.note}</div>
             </div>
           </div>
         ))}
@@ -477,24 +489,24 @@ function TrafficCol() {
   const bars = [3, 5, 8, 12, 14, 18, 22, 28, 31, 36, 41, 44, 47, 52, 55, 58, 62, 64, 68, 70, 71, 72, 70, 68];
   const max = Math.max(...bars);
   return (
-    <div className="bg-surface px-4 py-3.5">
-      <div className="mb-2 flex items-center justify-between">
-        <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-fg-muted">traffic · 24h</span>
-        <span className="font-mono text-[10px] text-fg-dim">412k/min peak</span>
+    <div className="bg-surface px-5 py-5">
+      <div className="mb-4 flex items-center justify-between">
+        <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-fg-muted">traffic · 24h</span>
+        <span className="font-mono text-[11px] text-fg-dim">412k/min peak</span>
       </div>
-      <div className="flex h-20 items-end gap-px">
+      <div className="flex h-24 items-end gap-px">
         {bars.map((b, i) => (
-          <span key={i} className="flex-1 rounded-sm" style={{ height: `${(b / max) * 100}%`, background: i > 18 ? "var(--color-cyan)" : "var(--color-fg-dim)", opacity: i > 18 ? 0.7 : 0.5 }} />
+          <span key={i} className="flex-1 rounded-sm" style={{ height: `${(b / max) * 100}%`, background: i > 18 ? "var(--color-cyan)" : "var(--color-fg-dim)", opacity: i > 18 ? 0.7 : 0.45 }} />
         ))}
       </div>
-      <div className="mt-1 flex justify-between font-mono text-[9px] text-fg-dim">
+      <div className="mt-2 flex justify-between font-mono text-[10px] text-fg-dim">
         <span>00:00</span>
         <span>06:00</span>
         <span>12:00</span>
         <span>18:00</span>
         <span>now</span>
       </div>
-      <div className="mt-3 grid grid-cols-3 gap-2 border-t border-line pt-3 font-mono text-[10px]">
+      <div className="mt-5 grid grid-cols-3 gap-x-4 gap-y-4 border-t border-line pt-5">
         <Stat lbl="req/min" v="412k" />
         <Stat lbl="p99 latency" v="18ms" />
         <Stat lbl="error rate" v="0.01%" tone="green" />
@@ -510,8 +522,8 @@ function Stat({ lbl, v, tone }: { lbl: string; v: string; tone?: "green" | "ambe
   const cls = tone === "green" ? "text-green" : tone === "amber" ? "text-amber" : "text-fg";
   return (
     <div>
-      <div className="text-[9px] uppercase tracking-wider text-fg-muted">{lbl}</div>
-      <div className={`mono-num text-[12px] font-semibold ${cls}`}>{v}</div>
+      <div className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">{lbl}</div>
+      <div className={`mono-num mt-1 text-[14px] font-semibold ${cls}`}>{v}</div>
     </div>
   );
 }
@@ -559,85 +571,81 @@ const PATHS: Array<{ name: string; trace: string; hops: number; p99: number; rps
   },
 ];
 
-function CriticalPaths() {
+function CriticalPathsSection() {
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
+    <section>
+      <div className="mb-6 flex items-end justify-between gap-4">
         <div>
-          <h3 className="text-[13px] font-medium">Critical paths</h3>
-          <div className="mt-0.5 text-[11px] text-fg-muted">Top 5 traffic flows traced through the graph · last 1h</div>
+          <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-fg-muted">Critical paths</div>
+          <h2 className="mt-2 text-[24px] font-semibold tracking-tight text-fg">Top traffic flows</h2>
+          <p className="mt-2 text-[15px] text-fg-muted">The five flows traced through the graph in the last hour.</p>
         </div>
-        <a href="#" className="text-[11px] text-fg-muted hover:text-fg">Trace explorer →</a>
+        <a href="#" className="text-[13px] text-fg-muted hover:text-fg">Trace explorer</a>
       </div>
-      <div className="grid grid-cols-[1fr_50px_70px_80px] gap-3 border-b border-line bg-surface-2 px-5 py-2 font-mono text-[10px] uppercase tracking-wider text-fg-dim">
-        <span>flow</span>
-        <span className="text-right">hops</span>
-        <span className="text-right">p99</span>
-        <span className="text-right">throughput</span>
-      </div>
-      {PATHS.map((p, i) => {
-        return (
-          <div key={i} className="border-t border-line px-5 py-3 hover:bg-surface-2">
-            <div className="grid grid-cols-[1fr_50px_70px_80px] items-baseline gap-3 text-[12px]">
+      <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+        <div className="grid grid-cols-[1fr_80px_120px] gap-4 px-6 py-3 font-mono text-[11px] uppercase tracking-wider text-fg-dim">
+          <span>flow</span>
+          <span className="text-right">p99</span>
+          <span className="text-right">throughput</span>
+        </div>
+        {PATHS.map((p, i) => (
+          <div key={i} className="border-t border-line px-6 py-5 hover:bg-surface-2/40">
+            <div className="grid grid-cols-[1fr_80px_120px] items-center gap-4">
               <div className="min-w-0">
-                <div className="truncate text-fg">{p.name}</div>
-                <div className="mt-0.5 truncate font-mono text-[10.5px] text-fg-muted">{p.trace}</div>
+                <div className="text-[15px] text-fg">{p.name}</div>
+                <div className="mt-1 truncate font-mono text-[12px] text-fg-muted">{p.trace}</div>
+                <div className="mt-1 font-mono text-[11px] text-fg-dim">{p.hops} hops</div>
               </div>
-              <span className="mono-num text-right text-[11px] text-fg-muted">{p.hops}</span>
-              <span className={`mono-num text-right text-[12px] font-semibold ${p.warn ? "text-amber" : "text-fg"}`}>{p.p99}ms</span>
-              <span className="mono-num text-right text-[11px] text-fg-muted">{p.rps}</span>
+              <span className={`mono-num text-right text-[18px] font-semibold tracking-tight ${p.warn ? "text-amber" : "text-fg"}`}>{p.p99}<span className="ml-0.5 text-[12px] text-fg-dim">ms</span></span>
+              <span className="mono-num text-right text-[13px] text-fg-muted">{p.rps}</span>
             </div>
           </div>
-        );
-      })}
-    </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
 /* =========================================================================
-   CYCLE CARD
+   CYCLE
    ========================================================================= */
 
-function CycleCard() {
+function CycleSection() {
   return (
-    <div className="overflow-hidden rounded-xl border border-amber/30 bg-gradient-to-b from-amber/[0.04] to-surface">
-      <div className="border-b border-amber/30 bg-amber/[0.04] px-5 py-3">
-        <div className="flex items-center gap-2">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="var(--color-amber)"><path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767ZM8 5c.535 0 .954.462.9.995l-.35 3.507a.553.553 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5Zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z" /></svg>
-          <span className="text-[13px] font-medium text-amber">1 cycle detected</span>
-          <span className="ml-auto font-mono text-[10px] uppercase tracking-wider text-amber">recommend investigation</span>
+    <section>
+      <SectionHead eyebrow="Cycle detected" title="billing-worker loops back through webhook-dispatcher" sub="Intentional, but missing an idempotency key. Investigate before the next retry storm." />
+      <div className="overflow-hidden rounded-2xl border border-amber/30 bg-gradient-to-b from-amber/[0.04] to-surface">
+        <div className="px-6 py-6">
+          <div className="font-mono text-[15px] text-fg">
+            billing-worker <span className="text-fg-dim">→</span> webhook-dispatcher <span className="text-fg-dim">→</span> billing-worker
+          </div>
+          <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-fg-muted">
+            <span className="text-fg">webhook-dispatcher</span> dispatches the <code className="font-mono text-[13px] text-amber">stripe.payment.succeeded</code> webhook,
+            which triggers <span className="text-fg">billing-worker</span> via the inbound HTTP receiver.
+            billing-worker then re-emits an <code className="font-mono text-[13px] text-amber">internal.invoice.settled</code> event back into the dispatcher
+            for analytics. This is intentional but currently has no idempotency key — under retry storms the loop can amplify.
+          </p>
+          <div className="mt-8 grid grid-cols-3 gap-12">
+            <CycleStat lbl="loop depth" v="2" />
+            <CycleStat lbl="amplification" v="≤ 1.4×" tone="amber" />
+            <CycleStat lbl="last triggered" v="9m ago" />
+          </div>
+          <div className="mt-8 flex flex-wrap items-center gap-2">
+            <button className="rounded-md border border-amber/40 bg-amber/[0.08] px-3 py-1.5 text-[13px] font-medium text-amber hover:bg-amber/15">Open trace</button>
+            <button className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-[13px] hover:bg-surface-2">Suppress for 7 days</button>
+            <a href="#" className="ml-auto text-[13px] text-fg-muted hover:text-fg">Why this matters</a>
+          </div>
         </div>
       </div>
-      <div className="px-5 py-4">
-        <div className="mb-3 font-mono text-[11px] text-fg">
-          billing-worker → webhook-dispatcher → billing-worker
-        </div>
-        <div className="rounded-md border border-line bg-surface-2 p-3 text-[11.5px] text-fg-muted">
-          <span className="text-fg">webhook-dispatcher</span> dispatches the <code className="font-mono text-[10.5px] text-amber">stripe.payment.succeeded</code> webhook,
-          which triggers <span className="text-fg">billing-worker</span> via the inbound HTTP receiver.
-          billing-worker then re-emits a <code className="font-mono text-[10.5px] text-amber">internal.invoice.settled</code> event back into the dispatcher
-          for analytics. This is intentional but currently has no idempotency key — under retry storms the loop can amplify.
-        </div>
-        <div className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded border border-line bg-line">
-          <CycleStat lbl="loop depth" v="2" />
-          <CycleStat lbl="amplification" v="≤ 1.4×" tone="amber" />
-          <CycleStat lbl="last triggered" v="9m ago" />
-        </div>
-        <div className="mt-3 flex gap-2">
-          <button className="rounded-md border border-amber/40 bg-amber/[0.08] px-2.5 py-1 text-[11px] font-medium text-amber hover:bg-amber/15">Open trace</button>
-          <button className="rounded-md border border-line-strong bg-surface px-2.5 py-1 text-[11px] hover:bg-surface-2">Suppress for 7d</button>
-          <a href="#" className="ml-auto self-center text-[11px] text-fg-muted hover:text-fg">Why this matters →</a>
-        </div>
-      </div>
-    </div>
+    </section>
   );
 }
 
 function CycleStat({ lbl, v, tone }: { lbl: string; v: string; tone?: "amber" }) {
   return (
-    <div className="bg-surface px-3 py-2">
-      <div className="font-mono text-[9px] uppercase tracking-wider text-fg-muted">{lbl}</div>
-      <div className={`mono-num text-[14px] font-semibold ${tone === "amber" ? "text-amber" : "text-fg"}`}>{v}</div>
+    <div>
+      <div className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">{lbl}</div>
+      <div className={`mono-num mt-2 text-[28px] font-semibold leading-none tracking-tight ${tone === "amber" ? "text-amber" : "text-fg"}`}>{v}</div>
     </div>
   );
 }
@@ -646,14 +654,14 @@ function CycleStat({ lbl, v, tone }: { lbl: string; v: string; tone?: "amber" })
    FOOTER
    ========================================================================= */
 
-function Footer() {
+function FooterSection() {
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 font-mono text-[10px] text-fg-dim">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 font-mono text-[11px] text-fg-dim">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
         <span><span className="mr-1.5 inline-block size-1.5 rounded-full bg-green" />ok 38</span>
         <span><span className="mr-1.5 inline-block size-1.5 rounded-full bg-amber" />degraded 8</span>
         <span><span className="mr-1.5 inline-block size-1.5 rounded-full bg-red" />failing 1</span>
-        <span>·</span>
+        <span className="text-fg-dim">·</span>
         <span>scrape interval 2s · 12 collectors · 142 edges</span>
       </div>
       <div className="flex items-center gap-2">
