@@ -109,3 +109,37 @@
   .section-eyebrow .num { @apply text-fg-dim; }
   .section-eyebrow .rule { @apply h-px flex-1 bg-line; }
 }
+
+@keyframes cmdkFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cmdkPop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* cmdk styling polish */
+[cmdk-root] [cmdk-group]:not(:last-child) {
+  margin-bottom: 0.25rem;
+}
+[cmdk-list] {
+  scroll-padding: 8px 0;
+}
+[cmdk-list]::-webkit-scrollbar {
+  width: 8px;
+}
+[cmdk-list]::-webkit-scrollbar-thumb {
+  background: var(--color-line-strong);
+  border-radius: 4px;
+}
+[cmdk-list]::-webkit-scrollbar-track {
+  background: transparent;
+}

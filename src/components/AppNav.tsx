@@ -53,7 +53,7 @@ type GroupEntry = {
 
 type NavEntry = (SimpleEntry & { kind: "link" }) | (GroupEntry & { kind: "group" });
 
-const NAV: ReadonlyArray<NavEntry> = [
+export const NAV: ReadonlyArray<NavEntry> = [
   { kind: "link", id: "overview", label: "Overview", to: "/app" },
   {
     kind: "link",
@@ -373,7 +373,14 @@ export function AppNav() {
       <div className="flex items-center gap-2.5">
         <a href="#" className="rounded-md px-2.5 py-1 text-xs text-fg-muted hover:bg-surface hover:text-fg">Docs</a>
         <a href="#" className="rounded-md px-2.5 py-1 text-xs text-fg-muted hover:bg-surface hover:text-fg">Support</a>
-        <a href="#" className="rounded-md border border-line-strong bg-surface px-2.5 py-1 text-xs hover:bg-surface-2">⌘K</a>
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event("cmdk:open"))}
+          className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-surface px-2.5 py-1 text-xs text-fg-muted hover:bg-surface-2 hover:text-fg"
+          aria-label="Open command menu"
+        >
+          <span className="font-mono">⌘K</span>
+        </button>
         <ThemeToggle />
         <a href="#" className="relative grid h-8 w-8 place-items-center rounded-md border border-line text-fg-muted hover:border-line-strong hover:text-fg" aria-label="Notifications">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

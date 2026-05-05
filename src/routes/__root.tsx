@@ -1,6 +1,7 @@
 import { Outlet, createRootRoute, useRouterState } from "@tanstack/react-router";
 import { Nav } from "~/components/Nav";
 import { Footer } from "~/components/Footer";
+import { CommandMenu } from "~/components/CommandMenu";
 
 export const Route = createRootRoute({ component: RootComp });
 
@@ -19,8 +20,15 @@ function RootComp() {
     path === "/customer" ||
     path.startsWith("/customer/");
 
+  const inWorkspace = path.startsWith("/app") || path.startsWith("/v2");
+
   if (ownsShell) {
-    return <Outlet />;
+    return (
+      <>
+        <Outlet />
+        {inWorkspace && <CommandMenu />}
+      </>
+    );
   }
 
   return (
